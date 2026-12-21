@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The AviumUI Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">Calendar</string>
+
+    <!-- View Modes -->
+    <string name="view_month">Month</string>
+    <string name="view_week">Week</string>
+    <string name="view_day">Day</string>
+    <string name="view_schedule">Schedule</string>
+
+    <!-- Navigation & Actions -->
+    <string name="today">Today</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="previous_period">Previous</string>
+    <string name="next_period">Next</string>
+    <string name="search">Search</string>
+    <string name="search_events_hint">Search events, locations, notes…</string>
+    <string name="clear_search">Clear</string>
+    <string name="close">Close</string>
+    <string name="back">Back</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="create">Create</string>
+    <string name="ok">OK</string>
+    <string name="new_event">New event</string>
+    <string name="edit_event">Edit event</string>
+    <string name="add_event">Add event</string>
+    <string name="calendars">Calendars</string>
+    <string name="refresh">Refresh</string>
+
+    <!-- Empty & Search States -->
+    <string name="no_events_day">No events scheduled</string>
+    <string name="no_events_day_subtitle">Tap below to add something to your day</string>
+    <string name="no_upcoming_events">No upcoming events</string>
+    <string name="no_upcoming_events_subtitle">Your upcoming schedule is clear</string>
+    <string name="no_search_results">No matching events</string>
+    <string name="search_prompt">Type to search across all visible calendars</string>
+    <string name="untitled_event">(No title)</string>
+    <string name="all_day">All day</string>
+    <string name="more_events">+%1$d more</string>
+
+    <!-- Event Editor Fields -->
+    <string name="event_title_hint">Add title</string>
+    <string name="event_title_required">Please enter an event title</string>
+    <string name="starts">Starts</string>
+    <string name="ends">Ends</string>
+    <string name="calendar_label">Calendar</string>
+    <string name="repeat_label">Repeat</string>
+    <string name="reminder_label">Reminder</string>
+    <string name="location_label">Location</string>
+    <string name="location_hint">Add location</string>
+    <string name="description_label">Notes</string>
+    <string name="description_hint">Add description or notes</string>
+    <string name="select_start_date">Select start date</string>
+    <string name="select_end_date">Select end date</string>
+    <string name="select_start_time">Select start time</string>
+    <string name="select_end_time">Select end time</string>
+    <string name="select_calendar">Select calendar</string>
+    <string name="no_writable_calendar">No writable calendar available</string>
+
+    <!-- Recurrence Options -->
+    <string name="recurrence_none">Does not repeat</string>
+    <string name="recurrence_daily">Every day</string>
+    <string name="recurrence_weekly">Every week</string>
+    <string name="recurrence_monthly">Every month</string>
+    <string name="recurrence_yearly">Every year</string>
+    <string name="recurrence_custom">Custom recurrence</string>
+
+    <!-- Reminder Options -->
+    <string name="reminder_none">No reminder</string>
+    <string name="reminder_at_time">At time of event</string>
+    <string name="reminder_10_min">10 minutes before</string>
+    <string name="reminder_30_min">30 minutes before</string>
+    <string name="reminder_1_hour">1 hour before</string>
+    <string name="reminder_1_day">1 day before</string>
+    <string name="reminder_custom_minutes">%1$d minutes before</string>
+
+    <!-- Event Detail & Delete Dialog -->
+    <string name="delete_event_title">Delete event?</string>
+    <string name="delete_event_message">This event will be permanently removed from your calendar.</string>
+    <string name="delete_recurring_message">Deleting this recurring event removes all occurrences in the series.</string>
+    <string name="event_saved">Event saved</string>
+    <string name="event_deleted">Event deleted</string>
+    <string name="event_save_failed">Could not save event</string>
+    <string name="open_in_maps">Open in maps</string>
+    <string name="read_only_calendar">Read-only calendar</string>
+
+    <!-- Calendar Manager & Local Calendars -->
+    <string name="manage_calendars">Calendars</string>
+    <string name="local_calendars_section">On this device</string>
+    <string name="synced_calendars_section">Accounts</string>
+    <string name="default_local_calendar_name">My Calendar</string>
+    <string name="local_account_subtitle">Local offline calendar</string>
+    <string name="new_local_calendar">New local calendar</string>
+    <string name="calendar_name_hint">Calendar name</string>
+    <string name="calendar_color_label">Color</string>
+    <string name="calendar_created">Calendar created</string>
+    <string name="calendar_create_failed">Could not create calendar</string>
+
+    <!-- Permissions -->
+    <string name="permission_title">Stay on top of your schedule</string>
+    <string name="permission_description">Calendar needs access to your device calendars to display, create, and remind you about your events.</string>
+    <string name="permission_grant">Grant access</string>
+    <string name="permission_open_settings">Open settings</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Event reminders</string>
+    <string name="notification_channel_description">Notifications for upcoming calendar events</string>
+
+    <!-- Audit UX Additions -->
+    <string name="recurrence_weekdays">Every weekday (Mon&#8211;Fri)</string>
+    <string name="recurrence_biweekly">Every 2 weeks</string>
+
+    <string name="reminder_all_day_9am">Day of event at 09:00</string>
+    <string name="reminder_all_day_1_day_before">1 day before at 09:00</string>
+    <string name="reminder_all_day_days_before">%1$d days before at 09:00</string>
+    <string name="reminder_all_day_1_week_before">1 week before at 09:00</string>
+    <string name="reminder_1_week">1 week before</string>
+    <string name="reminder_custom_hours">%1$d hours before</string>
+    <string name="reminder_custom_days">%1$d days before</string>
+    <string name="reminder_custom_weeks">%1$d weeks before</string>
+
+    <string name="delete_this_occurrence">Delete this event only</string>
+    <string name="delete_all_occurrences">Delete all events in series</string>
+    <string name="edit_recurring_title">Edit recurring event</string>
+    <string name="edit_recurring_message">Do you want to edit only this occurrence or the entire series?</string>
+    <string name="edit_this_occurrence">Edit this event only</string>
+    <string name="edit_all_occurrences">Edit all events in series</string>
+
+    <string name="discard_changes_title">Discard unsaved changes?</string>
+    <string name="discard_changes_message">Your edits to this event will be lost.</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
+    <string name="end_time_adjusted">End time adjusted to be after start time</string>
+
+    <string name="settings">Settings</string>
+    <string name="calendar_settings">Calendar settings</string>
+    <string name="first_day_of_week">Start week on</string>
+    <string name="first_day_monday">Monday</string>
+    <string name="first_day_sunday">Sunday</string>
+    <string name="first_day_system">System default</string>
+    <string name="show_lunar_calendar">Show Chinese lunar calendar</string>
+    <string name="show_lunar_calendar_subtitle">Display lunar dates, solar terms, and traditional festivals</string>
+    <string name="default_reminder">Default reminder</string>
+    <string name="lunar_prefix">Lunar %1$s</string>
+
+    <string name="jump_to_month_title">Jump to month</string>
+    <string name="previous_year">Previous year</string>
+    <string name="next_year">Next year</string>
+
+    <string name="notification_snooze_10m">Snooze 10 min</string>
+    <string name="notification_dismiss">Dismiss</string>
+
+    <string name="share_event">Share</string>
+    <string name="copy_event">Copy</string>
+    <string name="event_copied">Event details copied</string>
+    <string name="no_maps_app">No maps app found to open this location</string>
+
+    <string name="edit_local_calendar">Edit calendar</string>
+    <string name="delete_calendar">Delete calendar</string>
+    <string name="delete_calendar_title">Delete calendar?</string>
+    <string name="delete_calendar_message">All events in &quot;%1$s&quot; will be permanently deleted.</string>
+    <string name="calendar_updated">Calendar updated</string>
+    <string name="calendar_deleted">Calendar deleted</string>
+    <string name="calendar_update_failed">Could not update calendar</string>
+    <string name="calendar_delete_failed">Could not delete calendar</string>
+    <string name="cannot_delete_last_calendar">Cannot delete the last writable calendar</string>
+
+    <!-- Round 2 Flagship UX Additions -->
+    <string name="china_holiday_rest_badge">休</string>
+    <string name="china_holiday_work_badge">班</string>
+    <string name="china_holiday_rest_label">%1$s · Off</string>
+    <string name="china_holiday_work_label">%1$s · Workday</string>
+    <string name="show_china_holidays">Chinese statutory holidays</string>
+    <string name="show_china_holidays_subtitle">Show Off/Workday badges and holiday schedules</string>
+    <string name="auto_sync_china_holidays">Auto-update holidays online</string>
+    <string name="auto_sync_china_holidays_subtitle">Refresh official holiday schedules weekly in the background</string>
+    <string name="sync_china_holidays_now">Update holiday data now</string>
+    <string name="sync_china_holidays_status_synced">Covers %1$s · Updated %2$s</string>
+    <string name="sync_china_holidays_status_offline">Built-in %1$s · Not synced yet</string>
+    <string name="sync_china_holidays_syncing">Updating holiday data…</string>
+    <string name="china_holidays_sync_success">Updated holiday data for %1$s</string>
+    <string name="china_holidays_sync_failed">Update failed; keeping local data</string>
+
+    <string name="show_week_numbers">Show week numbers</string>
+    <string name="show_week_numbers_subtitle">Display ISO week numbers beside each row in month view</string>
+
+    <string name="recurrence_custom_option">Custom…</string>
+    <string name="recurrence_custom_title">Custom recurrence</string>
+    <string name="recurrence_freq_daily">Every day</string>
+    <string name="recurrence_freq_weekly">Every week</string>
+    <string name="recurrence_freq_monthly">Every month</string>
+    <string name="recurrence_freq_yearly">Every year</string>
+    <string name="recurrence_interval_label">Repeat every</string>
+    <string name="recurrence_unit_day">day(s)</string>
+    <string name="recurrence_unit_week">week(s)</string>
+    <string name="recurrence_unit_month">month(s)</string>
+    <string name="recurrence_unit_year">year(s)</string>
+    <string name="recurrence_every_n_days">Every %1$d days</string>
+    <string name="recurrence_every_n_weeks">Every %1$d weeks</string>
+    <string name="recurrence_every_n_months">Every %1$d months</string>
+    <string name="recurrence_every_n_years">Every %1$d years</string>
+    <string name="recurrence_repeat_on">Repeat on</string>
+    <string name="recurrence_with_days">%1$s (%2$s)</string>
+    <string name="recurrence_ends_label">Ends</string>
+    <string name="recurrence_end_never">Never</string>
+    <string name="recurrence_end_count">After occurrences</string>
+    <string name="recurrence_end_until">On date</string>
+    <string name="recurrence_end_count_summary">%1$d times</string>
+    <string name="recurrence_end_until_summary">until %1$s</string>
+    <string name="recurrence_count_unit">times</string>
+    <string name="weekday_pill_mon">M</string>
+    <string name="weekday_pill_tue">T</string>
+    <string name="weekday_pill_wed">W</string>
+    <string name="weekday_pill_thu">T</string>
+    <string name="weekday_pill_fri">F</string>
+    <string name="weekday_pill_sat">S</string>
+    <string name="weekday_pill_sun">S</string>
+    <string name="recurrence_decrease">Decrease</string>
+    <string name="recurrence_increase">Increase</string>
+
+    <string name="ics_import_ready">Imported event from file — review and save</string>
+    <string name="ics_import_multiple_notice">Found %1$d events in file; imported the first one</string>
+    <string name="ics_import_failed">Could not read calendar file</string>
+    <string name="permission_denied_settings_toast">Calendar permission was denied. Please enable it in App settings.</string>
+</resources>

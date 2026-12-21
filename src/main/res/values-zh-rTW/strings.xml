@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The AviumUI Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">日曆</string>
+
+    <!-- View Modes -->
+    <string name="view_month">月</string>
+    <string name="view_week">週</string>
+    <string name="view_day">日</string>
+    <string name="view_schedule">行程</string>
+
+    <!-- Navigation & Actions -->
+    <string name="today">今天</string>
+    <string name="tomorrow">明天</string>
+    <string name="yesterday">昨天</string>
+    <string name="previous_period">上一段</string>
+    <string name="next_period">下一段</string>
+    <string name="search">搜尋</string>
+    <string name="search_events_hint">搜尋行程、地點、備註…</string>
+    <string name="clear_search">清除</string>
+    <string name="close">關閉</string>
+    <string name="back">返回</string>
+    <string name="save">儲存</string>
+    <string name="cancel">取消</string>
+    <string name="edit">編輯</string>
+    <string name="delete">刪除</string>
+    <string name="create">建立</string>
+    <string name="ok">確定</string>
+    <string name="new_event">新增行程</string>
+    <string name="edit_event">編輯行程</string>
+    <string name="add_event">新增行程</string>
+    <string name="calendars">日曆帳戶</string>
+    <string name="refresh">重新整理</string>
+
+    <!-- Empty & Search States -->
+    <string name="no_events_day">當天沒有行程</string>
+    <string name="no_events_day_subtitle">點擊下方按鈕新增行程安排</string>
+    <string name="no_upcoming_events">沒有近期行程</string>
+    <string name="no_upcoming_events_subtitle">接下來的行程非常充裕</string>
+    <string name="no_search_results">找不到相符的行程</string>
+    <string name="search_prompt">輸入關鍵字搜尋已顯示的日曆行程</string>
+    <string name="untitled_event">（無標題）</string>
+    <string name="all_day">全天</string>
+    <string name="more_events">還有 %1$d 項</string>
+
+    <!-- Event Editor Fields -->
+    <string name="event_title_hint">新增標題</string>
+    <string name="event_title_required">請輸入行程標題</string>
+    <string name="starts">開始</string>
+    <string name="ends">結束</string>
+    <string name="calendar_label">日曆</string>
+    <string name="repeat_label">重複</string>
+    <string name="reminder_label">提醒</string>
+    <string name="location_label">地點</string>
+    <string name="location_hint">新增地點</string>
+    <string name="description_label">備註</string>
+    <string name="description_hint">新增說明或備註</string>
+    <string name="select_start_date">選擇開始日期</string>
+    <string name="select_end_date">選擇結束日期</string>
+    <string name="select_start_time">選擇開始時間</string>
+    <string name="select_end_time">選擇結束時間</string>
+    <string name="select_calendar">選擇日曆</string>
+    <string name="no_writable_calendar">沒有可寫入的日曆</string>
+
+    <!-- Recurrence Options -->
+    <string name="recurrence_none">不重複</string>
+    <string name="recurrence_daily">每天</string>
+    <string name="recurrence_weekly">每週</string>
+    <string name="recurrence_monthly">每月</string>
+    <string name="recurrence_yearly">每年</string>
+    <string name="recurrence_custom">自訂重複</string>
+
+    <!-- Reminder Options -->
+    <string name="reminder_none">不提醒</string>
+    <string name="reminder_at_time">行程開始時</string>
+    <string name="reminder_10_min">提前 10 分鐘</string>
+    <string name="reminder_30_min">提前 30 分鐘</string>
+    <string name="reminder_1_hour">提前 1 小時</string>
+    <string name="reminder_1_day">提前 1 天</string>
+    <string name="reminder_custom_minutes">提前 %1$d 分鐘</string>
+
+    <!-- Event Detail & Delete Dialog -->
+    <string name="delete_event_title">刪除此行程？</string>
+    <string name="delete_event_message">此行程將從您的日曆中永久移除。</string>
+    <string name="delete_recurring_message">刪除此重複行程將移除該系列中的所有行程。</string>
+    <string name="event_saved">行程已儲存</string>
+    <string name="event_deleted">行程已刪除</string>
+    <string name="event_save_failed">無法儲存行程</string>
+    <string name="open_in_maps">在地圖中開啟</string>
+    <string name="read_only_calendar">唯讀日曆</string>
+
+    <!-- Calendar Manager & Local Calendars -->
+    <string name="manage_calendars">管理日曆</string>
+    <string name="local_calendars_section">本機日曆</string>
+    <string name="synced_calendars_section">同步帳戶</string>
+    <string name="default_local_calendar_name">我的日曆</string>
+    <string name="local_account_subtitle">本機離線日曆</string>
+    <string name="new_local_calendar">新增本機日曆</string>
+    <string name="calendar_name_hint">日曆名稱</string>
+    <string name="calendar_color_label">顏色</string>
+    <string name="calendar_created">已建立日曆</string>
+    <string name="calendar_create_failed">無法建立日曆</string>
+
+    <!-- Permissions -->
+    <string name="permission_title">輕鬆掌握每一天的行程</string>
+    <string name="permission_description">日曆需要存取您裝置上的日曆資料，以便顯示、建立與提醒您的行程。</string>
+    <string name="permission_grant">授予權限</string>
+    <string name="permission_open_settings">開啟設定</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">行程提醒</string>
+    <string name="notification_channel_description">即將到來的日曆行程提醒通知</string>
+
+    <!-- Audit UX Additions -->
+    <string name="recurrence_weekdays">每個工作日（週一至週五）</string>
+    <string name="recurrence_biweekly">每兩週</string>
+
+    <string name="reminder_all_day_9am">當天 09:00</string>
+    <string name="reminder_all_day_1_day_before">提前 1 天 09:00</string>
+    <string name="reminder_all_day_days_before">提前 %1$d 天 09:00</string>
+    <string name="reminder_all_day_1_week_before">提前 1 週 09:00</string>
+    <string name="reminder_1_week">提前 1 週</string>
+    <string name="reminder_custom_hours">提前 %1$d 小時</string>
+    <string name="reminder_custom_days">提前 %1$d 天</string>
+    <string name="reminder_custom_weeks">提前 %1$d 週</string>
+
+    <string name="delete_this_occurrence">僅刪除此行程</string>
+    <string name="delete_all_occurrences">刪除整個系列</string>
+    <string name="edit_recurring_title">編輯重複行程</string>
+    <string name="edit_recurring_message">您想僅修改此次行程，還是修改整個重複系列？</string>
+    <string name="edit_this_occurrence">僅修改此行程</string>
+    <string name="edit_all_occurrences">修改整個系列</string>
+
+    <string name="discard_changes_title">放棄未儲存的變更？</string>
+    <string name="discard_changes_message">您對此行程所做的修改將會遺失。</string>
+    <string name="discard">放棄</string>
+    <string name="keep_editing">繼續編輯</string>
+    <string name="end_time_adjusted">已自動將結束時間調整至開始時間之後</string>
+
+    <string name="settings">設定</string>
+    <string name="calendar_settings">日曆設定</string>
+    <string name="first_day_of_week">每週起始日</string>
+    <string name="first_day_monday">週一</string>
+    <string name="first_day_sunday">週日</string>
+    <string name="first_day_system">跟隨系統</string>
+    <string name="show_lunar_calendar">顯示農曆與節氣</string>
+    <string name="show_lunar_calendar_subtitle">在月檢視與日檢視中顯示農曆日期、節氣與傳統節日</string>
+    <string name="default_reminder">預設提醒時間</string>
+    <string name="lunar_prefix">農曆%1$s</string>
+
+    <string name="jump_to_month_title">跳轉至年月</string>
+    <string name="previous_year">上一年</string>
+    <string name="next_year">下一年</string>
+
+    <string name="notification_snooze_10m">10 分鐘後提醒</string>
+    <string name="notification_dismiss">略過</string>
+
+    <string name="share_event">分享</string>
+    <string name="copy_event">複製</string>
+    <string name="event_copied">行程詳情已複製</string>
+    <string name="no_maps_app">找不到可開啟此地點的地圖應用程式</string>
+
+    <string name="edit_local_calendar">編輯日曆</string>
+    <string name="delete_calendar">刪除日曆</string>
+    <string name="delete_calendar_title">刪除此日曆？</string>
+    <string name="delete_calendar_message">「%1$s」中的所有行程將被永久刪除。</string>
+    <string name="calendar_updated">日曆已更新</string>
+    <string name="calendar_deleted">日曆已刪除</string>
+    <string name="calendar_update_failed">無法更新日曆</string>
+    <string name="calendar_delete_failed">無法刪除日曆</string>
+    <string name="cannot_delete_last_calendar">無法刪除最後一個可寫入的日曆</string>
+
+    <!-- Round 2 Flagship UX Additions -->
+    <string name="china_holiday_rest_badge">休</string>
+    <string name="china_holiday_work_badge">班</string>
+    <string name="china_holiday_rest_label">%1$s · 休</string>
+    <string name="china_holiday_work_label">%1$s · 補班</string>
+    <string name="show_china_holidays">顯示中國法定節假日</string>
+    <string name="show_china_holidays_subtitle">顯示「休」/「班」角標與法定節假日安排</string>
+    <string name="auto_sync_china_holidays">聯網自動更新節假日</string>
+    <string name="auto_sync_china_holidays_subtitle">每週在背景靜默同步最新法定節假日與調休安排</string>
+    <string name="sync_china_holidays_now">立即更新節假日資料</string>
+    <string name="sync_china_holidays_status_synced">已涵蓋 %1$s 年 · 更新於 %2$s</string>
+    <string name="sync_china_holidays_status_offline">內建 %1$s 年 · 尚未聯網更新</string>
+    <string name="sync_china_holidays_syncing">正在更新節假日資料…</string>
+    <string name="china_holidays_sync_success">已更新 %1$s 年節假日資料</string>
+    <string name="china_holidays_sync_failed">更新失敗，繼續使用本機資料</string>
+
+    <string name="show_week_numbers">顯示週數</string>
+    <string name="show_week_numbers_subtitle">在月檢視左側顯示 ISO 週次編號</string>
+
+    <string name="recurrence_custom_option">自訂…</string>
+    <string name="recurrence_custom_title">自訂重複</string>
+    <string name="recurrence_freq_daily">每天</string>
+    <string name="recurrence_freq_weekly">每週</string>
+    <string name="recurrence_freq_monthly">每月</string>
+    <string name="recurrence_freq_yearly">每年</string>
+    <string name="recurrence_interval_label">重複頻率</string>
+    <string name="recurrence_unit_day">天</string>
+    <string name="recurrence_unit_week">週</string>
+    <string name="recurrence_unit_month">個月</string>
+    <string name="recurrence_unit_year">年</string>
+    <string name="recurrence_every_n_days">每 %1$d 天</string>
+    <string name="recurrence_every_n_weeks">每 %1$d 週</string>
+    <string name="recurrence_every_n_months">每 %1$d 個月</string>
+    <string name="recurrence_every_n_years">每 %1$d 年</string>
+    <string name="recurrence_repeat_on">重複星期</string>
+    <string name="recurrence_with_days">%1$s（%2$s）</string>
+    <string name="recurrence_ends_label">結束條件</string>
+    <string name="recurrence_end_never">永不結束</string>
+    <string name="recurrence_end_count">按次數</string>
+    <string name="recurrence_end_until">截止日期</string>
+    <string name="recurrence_end_count_summary">共 %1$d 次</string>
+    <string name="recurrence_end_until_summary">截至 %1$s</string>
+    <string name="recurrence_count_unit">次</string>
+    <string name="weekday_pill_mon">一</string>
+    <string name="weekday_pill_tue">二</string>
+    <string name="weekday_pill_wed">三</string>
+    <string name="weekday_pill_thu">四</string>
+    <string name="weekday_pill_fri">五</string>
+    <string name="weekday_pill_sat">六</string>
+    <string name="weekday_pill_sun">日</string>
+    <string name="recurrence_decrease">減少</string>
+    <string name="recurrence_increase">增加</string>
+
+    <string name="ics_import_ready">已匯入行程檔案，請確認後儲存</string>
+    <string name="ics_import_multiple_notice">偵測到 %1$d 個行程，已匯入首個行程</string>
+    <string name="ics_import_failed">無法解析該行程檔案</string>
+    <string name="permission_denied_settings_toast">日曆權限已被永久拒絕，請在應用程式設定中手動開啟</string>
+</resources>
