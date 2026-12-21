@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The AviumUI Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">Calendar</string>
+
+    <!-- View Modes -->
+    <string name="view_month">Month</string>
+    <string name="view_week">Week</string>
+    <string name="view_day">Day</string>
+    <string name="view_schedule">Schedule</string>
+
+    <!-- Navigation & Actions -->
+    <string name="today">Today</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="previous_period">Previous</string>
+    <string name="next_period">Next</string>
+    <string name="search">Search</string>
+    <string name="search_events_hint">Search events, locations, notes…</string>
+    <string name="clear_search">Clear</string>
+    <string name="close">Close</string>
+    <string name="back">Back</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="create">Create</string>
+    <string name="ok">OK</string>
+    <string name="new_event">New event</string>
+    <string name="edit_event">Edit event</string>
+    <string name="add_event">Add event</string>
+    <string name="calendars">Calendars</string>
+    <string name="refresh">Refresh</string>
+
+    <!-- Empty & Search States -->
+    <string name="no_events_day">No events scheduled</string>
+    <string name="no_events_day_subtitle">Tap below to add something to your day</string>
+    <string name="no_upcoming_events">No upcoming events</string>
+    <string name="no_upcoming_events_subtitle">Your upcoming schedule is clear</string>
+    <string name="no_search_results">No matching events</string>
+    <string name="search_prompt">Type to search across all visible calendars</string>
+    <string name="untitled_event">(No title)</string>
+    <string name="all_day">All day</string>
+    <string name="more_events">+%1$d more</string>
+
+    <!-- Event Editor Fields -->
+    <string name="event_title_hint">Add title</string>
+    <string name="event_title_required">Please enter an event title</string>
+    <string name="starts">Starts</string>
+    <string name="ends">Ends</string>
+    <string name="calendar_label">Calendar</string>
+    <string name="repeat_label">Repeat</string>
+    <string name="reminder_label">Reminder</string>
+    <string name="location_label">Location</string>
+    <string name="location_hint">Add location</string>
+    <string name="description_label">Notes</string>
+    <string name="description_hint">Add description or notes</string>
+    <string name="select_start_date">Select start date</string>
+    <string name="select_end_date">Select end date</string>
+    <string name="select_start_time">Select start time</string>
+    <string name="select_end_time">Select end time</string>
+    <string name="select_calendar">Select calendar</string>
+    <string name="no_writable_calendar">No writable calendar available</string>
+
+    <!-- Recurrence Options -->
+    <string name="recurrence_none">Does not repeat</string>
+    <string name="recurrence_daily">Every day</string>
+    <string name="recurrence_weekly">Every week</string>
+    <string name="recurrence_monthly">Every month</string>
+    <string name="recurrence_yearly">Every year</string>
+    <string name="recurrence_custom">Custom recurrence</string>
+
+    <!-- Reminder Options -->
+    <string name="reminder_none">No reminder</string>
+    <string name="reminder_at_time">At time of event</string>
+    <string name="reminder_10_min">10 minutes before</string>
+    <string name="reminder_30_min">30 minutes before</string>
+    <string name="reminder_1_hour">1 hour before</string>
+    <string name="reminder_1_day">1 day before</string>
+    <string name="reminder_custom_minutes">%1$d minutes before</string>
+
+    <!-- Event Detail & Delete Dialog -->
+    <string name="delete_event_title">Delete event?</string>
+    <string name="delete_event_message">This event will be permanently removed from your calendar.</string>
+    <string name="delete_recurring_message">Deleting this recurring event removes all occurrences in the series.</string>
+    <string name="event_saved">Event saved</string>
+    <string name="event_deleted">Event deleted</string>
+    <string name="event_save_failed">Could not save event</string>
+    <string name="open_in_maps">Open in maps</string>
+    <string name="read_only_calendar">Read-only calendar</string>
+
+    <!-- Calendar Manager & Local Calendars -->
+    <string name="manage_calendars">Calendars</string>
+    <string name="local_calendars_section">On this device</string>
+    <string name="synced_calendars_section">Accounts</string>
+    <string name="default_local_calendar_name">My Calendar</string>
+    <string name="local_account_subtitle">Local offline calendar</string>
+    <string name="new_local_calendar">New local calendar</string>
+    <string name="calendar_name_hint">Calendar name</string>
+    <string name="calendar_color_label">Color</string>
+    <string name="calendar_created">Calendar created</string>
+    <string name="calendar_create_failed">Could not create calendar</string>
+
+    <!-- Permissions -->
+    <string name="permission_title">Stay on top of your schedule</string>
+    <string name="permission_description">Calendar needs access to your device calendars to display, create, and remind you about your events.</string>
+    <string name="permission_grant">Grant access</string>
+    <string name="permission_open_settings">Open settings</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Event reminders</string>
+    <string name="notification_channel_description">Notifications for upcoming calendar events</string>
+</resources>
