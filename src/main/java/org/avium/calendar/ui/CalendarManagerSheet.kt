@@ -1,0 +1,952 @@
+/*
+ * Copyright (C) 2026 The AviumUI Project
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package org.avium.calendar.ui
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.DateRange
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.rounded.ViewWeek
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import org.avium.calendar.R
+import org.avium.calendar.data.CalendarAccount
+import org.avium.calendar.data.ChinaHolidayHelper
+import org.avium.calendar.data.FirstDayOfWeekPref
+import org.avium.calendar.data.LOCAL_CALENDAR_COLORS
+import org.avium.calendar.data.ReminderOption
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CalendarManagerSheet(
+    calendars: List<CalendarAccount>,
+    onDismiss: () -> Unit,
+    onToggleCalendar: (CalendarAccount, Boolean) -> Unit,
+    onCreateLocalCalendar: (String, Int) -> Unit,
+    onUpdateLocalCalendar: (CalendarAccount, String, Int) -> Unit,
+    onDeleteLocalCalendar: (CalendarAccount) -> Unit,
+) {
+    val metrics = rememberCalendarAdaptiveMetrics()
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var showCreateDialog by remember { mutableStateOf(false) }
+    var editingCalendar by remember { mutableStateOf<CalendarAccount?>(null) }
+
+    val localCalendars = remember(calendars) { calendars.filter { it.isLocal } }
+    val syncedCalendars = remember(calendars) { calendars.filterNot { it.isLocal } }
+    val writableCount = remember(calendars) { calendars.count { it.canWrite } }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 560.dp)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
+                    .padding(
+                        horizontal = if (metrics.isCompactWidth) 16.dp else 20.dp,
+                        vertical = 8.dp,
+                    ),
+            ) {
+                Text(
+                    text = stringResource(R.string.manage_calendars),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                if (localCalendars.isNotEmpty()) {
+                    Text(
+                        text = stringResource(R.string.local_calendars_section),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        localCalendars.forEachIndexed { index, cal ->
+                            CalendarToggleRow(
+                                index = index,
+                                count = localCalendars.size,
+                                calendar = cal,
+                                subtitle = stringResource(R.string.local_account_subtitle),
+                                onToggle = { onToggleCalendar(cal, it) },
+                                onEditClick = { editingCalendar = cal },
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+
+                if (syncedCalendars.isNotEmpty()) {
+                    Text(
+                        text = stringResource(R.string.synced_calendars_section),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        syncedCalendars.forEachIndexed { index, cal ->
+                            CalendarToggleRow(
+                                index = index,
+                                count = syncedCalendars.size,
+                                calendar = cal,
+                                subtitle = cal.accountName,
+                                onToggle = { onToggleCalendar(cal, it) },
+                                onEditClick = null,
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+
+                ExpressivePressSurface(
+                    onClick = { showCreateDialog = true },
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    pressedScale = 0.96f,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.new_local_calendar),
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+        }
+    }
+
+    if (showCreateDialog) {
+        LocalCalendarEditorDialog(
+            titleRes = R.string.new_local_calendar,
+            confirmRes = R.string.create,
+            initialName = "",
+            initialColor = LOCAL_CALENDAR_COLORS.first(),
+            canDelete = false,
+            onDismiss = { showCreateDialog = false },
+            onConfirm = { name, color ->
+                showCreateDialog = false
+                onCreateLocalCalendar(name, color)
+            },
+            onDelete = null,
+        )
+    }
+
+    val targetEdit = editingCalendar
+    if (targetEdit != null) {
+        LocalCalendarEditorDialog(
+            titleRes = R.string.edit_local_calendar,
+            confirmRes = R.string.save,
+            initialName = targetEdit.displayName,
+            initialColor = targetEdit.color,
+            canDelete = writableCount > 1,
+            onDismiss = { editingCalendar = null },
+            onConfirm = { name, color ->
+                editingCalendar = null
+                onUpdateLocalCalendar(targetEdit, name, color)
+            },
+            onDelete = {
+                editingCalendar = null
+                onDeleteLocalCalendar(targetEdit)
+            },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CalendarSettingsSheet(
+    firstDayPref: FirstDayOfWeekPref,
+    showLunar: Boolean,
+    showChinaHolidays: Boolean,
+    autoSyncChinaHolidays: Boolean,
+    showWeekNumbers: Boolean,
+    isSyncingChinaHolidays: Boolean,
+    chinaHolidaysLastSyncMs: Long,
+    chinaHolidaysRevision: Int,
+    defaultReminderMinutes: Int?,
+    onDismiss: () -> Unit,
+    onFirstDayPrefChange: (FirstDayOfWeekPref) -> Unit,
+    onShowLunarChange: (Boolean) -> Unit,
+    onShowChinaHolidaysChange: (Boolean) -> Unit,
+    onAutoSyncChinaHolidaysChange: (Boolean) -> Unit,
+    onSyncChinaHolidaysNow: () -> Unit,
+    onShowWeekNumbersChange: (Boolean) -> Unit,
+    onDefaultReminderChange: (Int?) -> Unit,
+) {
+    val metrics = rememberCalendarAdaptiveMetrics()
+    val context = LocalContext.current
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var showFirstDayDialog by remember { mutableStateOf(false) }
+    var showDefaultReminderDialog by remember { mutableStateOf(false) }
+    val coveredYears = remember(chinaHolidaysRevision) { ChinaHolidayHelper.getCoveredYears() }
+    val yearsSpan = remember(coveredYears) {
+        if (coveredYears.size >= 2) {
+            "${coveredYears.first()}\u2013${coveredYears.last()}"
+        } else {
+            coveredYears.firstOrNull()?.toString() ?: "2025\u20132027"
+        }
+    }
+    val lastSyncFormatted = remember(chinaHolidaysLastSyncMs) {
+        if (chinaHolidaysLastSyncMs > 0L) {
+            val fmt = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
+                .withLocale(Locale.getDefault())
+            Instant.ofEpochMilli(chinaHolidaysLastSyncMs)
+                .atZone(ZoneId.systemDefault())
+                .format(fmt)
+        } else {
+            null
+        }
+    }
+    val totalSettingsCount = if (showChinaHolidays) 7 else 5
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 560.dp)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
+                    .padding(
+                        horizontal = if (metrics.isCompactWidth) 16.dp else 20.dp,
+                        vertical = 8.dp,
+                    ),
+            ) {
+                Text(
+                    text = stringResource(R.string.calendar_settings),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    // 1. First day of week
+                    ExpressiveSegmentedItemSurface(
+                        index = 0,
+                        count = totalSettingsCount,
+                        onClick = { showFirstDayDialog = true },
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.DateRange,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Spacer(modifier = Modifier.width(14.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.first_day_of_week),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = stringResource(firstDayPref.labelRes),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+
+                    // 2. Show ISO week numbers
+                    ExpressiveSegmentedItemSurface(
+                        index = 1,
+                        count = totalSettingsCount,
+                        onClick = { onShowWeekNumbersChange(!showWeekNumbers) },
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.ViewWeek,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Spacer(modifier = Modifier.width(14.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.show_week_numbers),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = stringResource(R.string.show_week_numbers_subtitle),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Switch(
+                                checked = showWeekNumbers,
+                                onCheckedChange = null,
+                            )
+                        }
+                    }
+
+                    // 3. Show Chinese lunar calendar
+                    ExpressiveSegmentedItemSurface(
+                        index = 2,
+                        count = totalSettingsCount,
+                        onClick = { onShowLunarChange(!showLunar) },
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.CalendarMonth,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Spacer(modifier = Modifier.width(14.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.show_lunar_calendar),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = stringResource(R.string.show_lunar_calendar_subtitle),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Switch(
+                                checked = showLunar,
+                                onCheckedChange = null,
+                            )
+                        }
+                    }
+
+                    // 4. Show Chinese statutory holidays
+                    ExpressiveSegmentedItemSurface(
+                        index = 3,
+                        count = totalSettingsCount,
+                        onClick = { onShowChinaHolidaysChange(!showChinaHolidays) },
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.EventAvailable,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Spacer(modifier = Modifier.width(14.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.show_china_holidays),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = stringResource(R.string.show_china_holidays_subtitle),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Switch(
+                                checked = showChinaHolidays,
+                                onCheckedChange = null,
+                            )
+                        }
+                    }
+
+                    if (showChinaHolidays) {
+                        // 5. Auto-update holidays online
+                        ExpressiveSegmentedItemSurface(
+                            index = 4,
+                            count = totalSettingsCount,
+                            onClick = { onAutoSyncChinaHolidaysChange(!autoSyncChinaHolidays) },
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Sync,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Spacer(modifier = Modifier.width(14.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.auto_sync_china_holidays),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.auto_sync_china_holidays_subtitle),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Switch(
+                                    checked = autoSyncChinaHolidays,
+                                    onCheckedChange = null,
+                                )
+                            }
+                        }
+
+                        // 6. Update holiday data now
+                        val syncStatusText = when {
+                            isSyncingChinaHolidays -> stringResource(R.string.sync_china_holidays_syncing)
+                            lastSyncFormatted != null -> stringResource(
+                                R.string.sync_china_holidays_status_synced,
+                                yearsSpan,
+                                lastSyncFormatted,
+                            )
+                            else -> stringResource(R.string.sync_china_holidays_status_offline, yearsSpan)
+                        }
+                        ExpressiveSegmentedItemSurface(
+                            index = 5,
+                            count = totalSettingsCount,
+                            enabled = !isSyncingChinaHolidays,
+                            onClick = onSyncChinaHolidaysNow,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Refresh,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Spacer(modifier = Modifier.width(14.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.sync_china_holidays_now),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                    Text(
+                                        text = syncStatusText,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                if (isSyncingChinaHolidays) {
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(20.dp),
+                                        strokeWidth = 2.dp,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Default reminder time
+                    ExpressiveSegmentedItemSurface(
+                        index = totalSettingsCount - 1,
+                        count = totalSettingsCount,
+                        onClick = { showDefaultReminderDialog = true },
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Notifications,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Spacer(modifier = Modifier.width(14.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.default_reminder),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = ReminderOption.formatMinutes(context, defaultReminderMinutes, false),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
+            }
+        }
+    }
+
+    if (showFirstDayDialog) {
+        val options = FirstDayOfWeekPref.entries
+        AlertDialog(
+            onDismissRequest = { showFirstDayDialog = false },
+            title = { Text(stringResource(R.string.first_day_of_week)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    options.forEachIndexed { index, option ->
+                        ExpressiveSegmentedItemSurface(
+                            index = index,
+                            count = options.size,
+                            outerRadius = 18.dp,
+                            innerRadius = 6.dp,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            onClick = {
+                                onFirstDayPrefChange(option)
+                                showFirstDayDialog = false
+                            },
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                RadioButton(
+                                    selected = option == firstDayPref,
+                                    onClick = null,
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text = stringResource(option.labelRes),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showFirstDayDialog = false }) {
+                    Text(stringResource(R.string.close))
+                }
+            },
+        )
+    }
+
+    if (showDefaultReminderDialog) {
+        val options = ReminderOption.entries
+        AlertDialog(
+            onDismissRequest = { showDefaultReminderDialog = false },
+            title = { Text(stringResource(R.string.default_reminder)) },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    options.forEachIndexed { index, option ->
+                        ExpressiveSegmentedItemSurface(
+                            index = index,
+                            count = options.size,
+                            outerRadius = 18.dp,
+                            innerRadius = 6.dp,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            onClick = {
+                                onDefaultReminderChange(option.minutes)
+                                showDefaultReminderDialog = false
+                            },
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                RadioButton(
+                                    selected = option.minutes == defaultReminderMinutes,
+                                    onClick = null,
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text = stringResource(option.labelRes),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showDefaultReminderDialog = false }) {
+                    Text(stringResource(R.string.close))
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun CalendarToggleRow(
+    index: Int,
+    count: Int,
+    calendar: CalendarAccount,
+    subtitle: String,
+    onToggle: (Boolean) -> Unit,
+    onEditClick: (() -> Unit)?,
+) {
+    val accent = Color(calendar.color or 0xFF000000.toInt())
+    ExpressiveSegmentedItemSurface(
+        index = index,
+        count = count,
+        onClick = { onToggle(!calendar.visible) },
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Checkbox(
+                checked = calendar.visible,
+                onCheckedChange = null,
+                colors = CheckboxDefaults.colors(
+                    checkedColor = accent,
+                    uncheckedColor = accent,
+                    checkmarkColor = Color.White,
+                ),
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = calendar.displayName,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (subtitle.isNotBlank()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            if (onEditClick != null) {
+                ExpressiveIconButton(
+                    onClick = onEditClick,
+                    size = 36.dp,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Edit,
+                        contentDescription = stringResource(R.string.edit_local_calendar),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LocalCalendarEditorDialog(
+    titleRes: Int,
+    confirmRes: Int,
+    initialName: String,
+    initialColor: Int,
+    canDelete: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: (String, Int) -> Unit,
+    onDelete: (() -> Unit)?,
+) {
+    val metrics = rememberCalendarAdaptiveMetrics()
+    val swatchSize = if (metrics.isCompactWidth) 34.dp else 40.dp
+    var name by remember { mutableStateOf(initialName) }
+    var selectedColor by remember { mutableIntStateOf(initialColor) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
+    val haptic = LocalHapticFeedback.current
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(titleRes)) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(stringResource(R.string.calendar_name_hint)) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = stringResource(R.string.calendar_color_label),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    // 2 rows of 4 tactile color swatches
+                    LOCAL_CALENDAR_COLORS.chunked(4).forEach { rowColors ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceEvenly,
+                        ) {
+                            rowColors.forEach { colorInt ->
+                                val isSelected = (colorInt and 0x00FFFFFF) == (selectedColor and 0x00FFFFFF)
+                                val swatchInteraction = remember { MutableInteractionSource() }
+                                val isPressed by swatchInteraction.collectIsPressedAsState()
+                                val scale by animateFloatAsState(
+                                    targetValue = when {
+                                        isPressed -> 0.86f
+                                        isSelected -> 1.10f
+                                        else -> 1f
+                                    },
+                                    animationSpec = spring(dampingRatio = 0.54f, stiffness = 560f),
+                                    label = "swatch_scale",
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .size(swatchSize)
+                                        .graphicsLayer {
+                                            scaleX = scale
+                                            scaleY = scale
+                                        }
+                                        .clip(CircleShape)
+                                        .background(Color(colorInt or 0xFF000000.toInt()))
+                                        .then(
+                                            if (isSelected) {
+                                                Modifier.border(
+                                                    width = 3.dp,
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                    shape = CircleShape,
+                                                )
+                                            } else {
+                                                Modifier
+                                            },
+                                        )
+                                        .clickable(
+                                            interactionSource = swatchInteraction,
+                                            indication = ripple(bounded = true),
+                                            onClick = {
+                                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                selectedColor = colorInt
+                                            },
+                                        ),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    if (isSelected) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Check,
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (onDelete != null && canDelete) {
+                    TextButton(
+                        onClick = { showDeleteConfirm = true },
+                        modifier = Modifier.align(Alignment.Start),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.delete_calendar),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onConfirm(name, selectedColor) },
+                enabled = name.isNotBlank(),
+            ) {
+                Text(stringResource(confirmRes))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
+    )
+
+    if (showDeleteConfirm && onDelete != null) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            title = { Text(stringResource(R.string.delete_calendar_title)) },
+            text = { Text(stringResource(R.string.delete_calendar_message, initialName)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteConfirm = false
+                        onDelete()
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.delete),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
+    }
+}
