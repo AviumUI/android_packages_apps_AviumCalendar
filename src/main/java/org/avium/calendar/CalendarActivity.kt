@@ -1,0 +1,240 @@
+/*
+ * Copyright (C) 2026 The AviumUI Project
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package org.avium.calendar
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.avium.calendar.data.EventDraft
+import org.avium.calendar.ui.CalendarHomeScreen
+import org.avium.calendar.ui.CalendarManagerSheet
+import org.avium.calendar.ui.EventDetailSheet
+import org.avium.calendar.ui.EventEditorScreen
+import org.avium.calendar.ui.PermissionScreen
+import org.avium.calendar.ui.theme.AviumCalendarTheme
+
+class CalendarActivity : ComponentActivity() {
+
+    private lateinit var controller: CalendarController
+    private var permanentlyDenied by mutableStateOf(false)
+
+    private val permissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { _ ->
+        val granted = hasCalendarPermissions()
+        permanentlyDenied = !granted &&
+            !shouldShowRequestPermissionRationale(Manifest.permission.READ_CALENDAR) &&
+            !shouldShowRequestPermissionRationale(Manifest.permission.WRITE_CALENDAR)
+        controller.onPermissionChanged(granted)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+
+        val factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return CalendarController(applicationContext) as T
+            }
+        }
+        controller = ViewModelProvider(this, factory)[CalendarController::class.java]
+
+        val granted = hasCalendarPermissions()
+        controller.onPermissionChanged(granted)
+        if (savedInstanceState == null) {
+            controller.handleIntent(intent)
+            if (!granted) {
+                requestCalendarAndNotificationPermissions()
+            } else {
+                requestNotificationPermissionOnceIfNeeded()
+            }
+        }
+
+        setContent {
+            AviumCalendarTheme {
+                val uiState by controller.uiState.collectAsStateWithLifecycle()
+
+                if (!uiState.hasCalendarPermission) {
+                    PermissionScreen(
+                        showOpenSettings = permanentlyDenied,
+                        onRequestPermission = { requestCalendarAndNotificationPermissions() },
+                        onOpenSettings = { openAppSettings() },
+                    )
+                } else {
+                    var lastDraft by remember { mutableStateOf<EventDraft?>(null) }
+                    if (uiState.editorDraft != null) {
+                        lastDraft = uiState.editorDraft
+                    }
+
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        if (uiState.isSearchOpen && uiState.editorDraft == null) {
+                            BackHandler { controller.setSearchOpen(false) }
+                        }
+
+                        CalendarHomeScreen(
+                            uiState = uiState,
+                            onSelectViewMode = controller::selectViewMode,
+                            onSelectDate = controller::selectDate,
+                            onVisibleMonthChanged = controller::onVisibleMonthChanged,
+                            onJumpToToday = controller::jumpToToday,
+                            onStepPeriod = controller::stepPeriod,
+                            onSetSearchOpen = controller::setSearchOpen,
+                            onSearchQueryChange = controller::updateSearchQuery,
+                            onEventClick = controller::openEventDetail,
+                            onCreateEvent = { date, hour -> controller.openNewEventEditor(date, hour) },
+                            onOpenCalendarManager = { controller.setCalendarManagerVisible(true) },
+                            onSnackbarConsumed = controller::consumeSnackbar,
+                        )
+
+                        val detail = uiState.selectedEventDetail
+                        if (detail != null && uiState.editorDraft == null) {
+                            EventDetailSheet(
+                                detail = detail,
+                                onDismiss = controller::dismissEventDetail,
+                                onEdit = { controller.openEditEventEditor(detail) },
+                                onDelete = { controller.deleteEvent(detail.eventId) },
+                            )
+                        }
+
+                        if (uiState.showCalendarManager && uiState.editorDraft == null) {
+                            CalendarManagerSheet(
+                                calendars = uiState.calendars,
+                                onDismiss = { controller.setCalendarManagerVisible(false) },
+                                onToggleCalendar = controller::toggleCalendarVisibility,
+                                onCreateLocalCalendar = controller::createLocalCalendar,
+                            )
+                        }
+
+                        AnimatedVisibility(
+                            visible = uiState.editorDraft != null,
+                            enter = slideInVertically(
+                                animationSpec = spring(dampingRatio = 0.86f, stiffness = 420f),
+                            ) { it / 4 } + fadeIn(tween(200)) + scaleIn(
+                                initialScale = 0.96f,
+                                animationSpec = spring(dampingRatio = 0.86f, stiffness = 420f),
+                            ),
+                            exit = slideOutVertically(
+                                animationSpec = spring(dampingRatio = 0.92f, stiffness = 460f),
+                            ) { it / 5 } + fadeOut(tween(160)) + scaleOut(
+                                targetScale = 0.97f,
+                                animationSpec = tween(160),
+                            ),
+                            modifier = Modifier.fillMaxSize(),
+                        ) {
+                            val renderDraft = uiState.editorDraft ?: lastDraft
+                            if (renderDraft != null) {
+                                BackHandler(enabled = uiState.editorDraft != null) {
+                                    controller.dismissEventEditor()
+                                }
+                                EventEditorScreen(
+                                    draft = renderDraft,
+                                    writableCalendars = uiState.calendars.filter { it.canWrite },
+                                    isSaving = uiState.isSaving,
+                                    onDraftChange = controller::updateEditorDraft,
+                                    onSave = { controller.saveEvent(it) },
+                                    onDismiss = { controller.dismissEventEditor() },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val granted = hasCalendarPermissions()
+        if (granted) {
+            permanentlyDenied = false
+        }
+        controller.onResume(granted)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        controller.handleIntent(intent)
+    }
+
+    private fun hasCalendarPermissions(): Boolean {
+        val read = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.READ_CALENDAR,
+        ) == PackageManager.PERMISSION_GRANTED
+        val write = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.WRITE_CALENDAR,
+        ) == PackageManager.PERMISSION_GRANTED
+        return read && write
+    }
+
+    private fun requestCalendarAndNotificationPermissions() {
+        val permissions = buildList {
+            add(Manifest.permission.READ_CALENDAR)
+            add(Manifest.permission.WRITE_CALENDAR)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                add(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }.toTypedArray()
+        permissionLauncher.launch(permissions)
+    }
+
+    private fun requestNotificationPermissionOnceIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                val prefs = getSharedPreferences("avium_calendar_prefs", Context.MODE_PRIVATE)
+                if (!prefs.getBoolean("asked_notification_permission", false)) {
+                    prefs.edit().putBoolean("asked_notification_permission", true).apply()
+                    permissionLauncher.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
+                }
+            }
+        }
+    }
+
+    private fun openAppSettings() {
+        val intent = Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.fromParts("package", packageName, null),
+        )
+        startActivity(intent)
+    }
+}

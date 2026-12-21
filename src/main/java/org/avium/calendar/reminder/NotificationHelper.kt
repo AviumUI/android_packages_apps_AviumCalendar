@@ -1,0 +1,132 @@
+/*
+ * Copyright (C) 2026 The AviumUI Project
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package org.avium.calendar.reminder
+
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.ContentUris
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.CalendarContract
+import android.text.format.DateFormat
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
+import org.avium.calendar.CalendarActivity
+import org.avium.calendar.R
+import org.avium.calendar.data.DateTimeFormatting
+
+object NotificationHelper {
+
+    const val CHANNEL_ID = "avium_calendar_reminders"
+    const val EXTRA_TIMES_NORMALIZED = "org.avium.calendar.EXTRA_TIMES_NORMALIZED"
+    private const val PREFS_NAME = "avium_calendar_notifications"
+    private const val DEDUP_WINDOW_MILLIS = 4 * 60_000L
+    private const val PRUNE_AGE_MILLIS = 24 * 60 * 60_000L
+
+    fun ensureChannel(context: Context) {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        if (manager.getNotificationChannel(CHANNEL_ID) != null) return
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            context.getString(R.string.notification_channel_name),
+            NotificationManager.IMPORTANCE_HIGH,
+        ).apply {
+            description = context.getString(R.string.notification_channel_description)
+            enableVibration(true)
+        }
+        manager.createNotificationChannel(channel)
+    }
+
+    fun showEventReminder(
+        context: Context,
+        eventId: Long,
+        title: String,
+        startMillis: Long,
+        endMillis: Long,
+        allDay: Boolean,
+        location: String,
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) return
+        }
+
+        if (wasRecentlyNotified(context, eventId, startMillis)) return
+
+        ensureChannel(context)
+
+        val displayTitle = title.ifBlank { context.getString(R.string.untitled_event) }
+        val timeText = DateTimeFormatting.formatEventTimeRange(
+            context = context,
+            startMillis = startMillis,
+            endMillis = endMillis,
+            allDay = allDay,
+            is24Hour = DateFormat.is24HourFormat(context),
+        )
+        val contentText = if (location.isNotBlank()) "$timeText · $location" else timeText
+
+        val eventUri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, eventId)
+        val openIntent = Intent(Intent.ACTION_VIEW, eventUri).apply {
+            setClass(context, CalendarActivity::class.java)
+            putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, startMillis)
+            putExtra(CalendarContract.EXTRA_EVENT_END_TIME, endMillis)
+            putExtra(EXTRA_TIMES_NORMALIZED, true)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+
+        val notifId = ((eventId and 0x7FFFFFFFL).toInt()).coerceAtLeast(1)
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            notifId,
+            openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification_calendar)
+            .setContentTitle(displayTitle)
+            .setContentText(contentText)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setContentIntent(pendingIntent)
+            .build()
+
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        manager.notify(notifId, notification)
+        markNotified(context, eventId, startMillis)
+    }
+
+    @Synchronized
+    private fun wasRecentlyNotified(context: Context, eventId: Long, startMillis: Long): Boolean {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val key = "${eventId}_${startMillis}"
+        val lastFired = prefs.getLong(key, 0L)
+        val now = System.currentTimeMillis()
+        return lastFired > 0L && (now - lastFired) in 0L until DEDUP_WINDOW_MILLIS
+    }
+
+    @Synchronized
+    private fun markNotified(context: Context, eventId: Long, startMillis: Long) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        val editor = prefs.edit()
+        for ((k, v) in prefs.all) {
+            if (v is Long && now - v > PRUNE_AGE_MILLIS) {
+                editor.remove(k)
+            }
+        }
+        editor.putLong("${eventId}_${startMillis}", now)
+        editor.apply()
+    }
+}
