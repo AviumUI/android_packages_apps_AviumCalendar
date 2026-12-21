@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The AviumUI Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">日曆</string>
+
+    <!-- View Modes -->
+    <string name="view_month">月</string>
+    <string name="view_week">週</string>
+    <string name="view_day">日</string>
+    <string name="view_schedule">行程</string>
+
+    <!-- Navigation & Actions -->
+    <string name="today">今天</string>
+    <string name="tomorrow">明天</string>
+    <string name="yesterday">昨天</string>
+    <string name="previous_period">上一段</string>
+    <string name="next_period">下一段</string>
+    <string name="search">搜尋</string>
+    <string name="search_events_hint">搜尋行程、地點、備註…</string>
+    <string name="clear_search">清除</string>
+    <string name="close">關閉</string>
+    <string name="back">返回</string>
+    <string name="save">儲存</string>
+    <string name="cancel">取消</string>
+    <string name="edit">編輯</string>
+    <string name="delete">刪除</string>
+    <string name="create">建立</string>
+    <string name="ok">確定</string>
+    <string name="new_event">新增行程</string>
+    <string name="edit_event">編輯行程</string>
+    <string name="add_event">新增行程</string>
+    <string name="calendars">日曆帳戶</string>
+    <string name="refresh">重新整理</string>
+
+    <!-- Empty & Search States -->
+    <string name="no_events_day">當天沒有行程</string>
+    <string name="no_events_day_subtitle">點擊下方按鈕新增行程安排</string>
+    <string name="no_upcoming_events">沒有近期行程</string>
+    <string name="no_upcoming_events_subtitle">接下來的行程非常充裕</string>
+    <string name="no_search_results">找不到相符的行程</string>
+    <string name="search_prompt">輸入關鍵字搜尋已顯示的日曆行程</string>
+    <string name="untitled_event">（無標題）</string>
+    <string name="all_day">全天</string>
+    <string name="more_events">還有 %1$d 項</string>
+
+    <!-- Event Editor Fields -->
+    <string name="event_title_hint">新增標題</string>
+    <string name="event_title_required">請輸入行程標題</string>
+    <string name="starts">開始</string>
+    <string name="ends">結束</string>
+    <string name="calendar_label">日曆</string>
+    <string name="repeat_label">重複</string>
+    <string name="reminder_label">提醒</string>
+    <string name="location_label">地點</string>
+    <string name="location_hint">新增地點</string>
+    <string name="description_label">備註</string>
+    <string name="description_hint">新增說明或備註</string>
+    <string name="select_start_date">選擇開始日期</string>
+    <string name="select_end_date">選擇結束日期</string>
+    <string name="select_start_time">選擇開始時間</string>
+    <string name="select_end_time">選擇結束時間</string>
+    <string name="select_calendar">選擇日曆</string>
+    <string name="no_writable_calendar">沒有可寫入的日曆</string>
+
+    <!-- Recurrence Options -->
+    <string name="recurrence_none">不重複</string>
+    <string name="recurrence_daily">每天</string>
+    <string name="recurrence_weekly">每週</string>
+    <string name="recurrence_monthly">每月</string>
+    <string name="recurrence_yearly">每年</string>
+    <string name="recurrence_custom">自訂重複</string>
+
+    <!-- Reminder Options -->
+    <string name="reminder_none">不提醒</string>
+    <string name="reminder_at_time">行程開始時</string>
+    <string name="reminder_10_min">提前 10 分鐘</string>
+    <string name="reminder_30_min">提前 30 分鐘</string>
+    <string name="reminder_1_hour">提前 1 小時</string>
+    <string name="reminder_1_day">提前 1 天</string>
+    <string name="reminder_custom_minutes">提前 %1$d 分鐘</string>
+
+    <!-- Event Detail & Delete Dialog -->
+    <string name="delete_event_title">刪除此行程？</string>
+    <string name="delete_event_message">此行程將從您的日曆中永久移除。</string>
+    <string name="delete_recurring_message">刪除此重複行程將移除該系列中的所有行程。</string>
+    <string name="event_saved">行程已儲存</string>
+    <string name="event_deleted">行程已刪除</string>
+    <string name="event_save_failed">無法儲存行程</string>
+    <string name="open_in_maps">在地圖中開啟</string>
+    <string name="read_only_calendar">唯讀日曆</string>
+
+    <!-- Calendar Manager & Local Calendars -->
+    <string name="manage_calendars">管理日曆</string>
+    <string name="local_calendars_section">本機日曆</string>
+    <string name="synced_calendars_section">同步帳戶</string>
+    <string name="default_local_calendar_name">我的日曆</string>
+    <string name="local_account_subtitle">本機離線日曆</string>
+    <string name="new_local_calendar">新增本機日曆</string>
+    <string name="calendar_name_hint">日曆名稱</string>
+    <string name="calendar_color_label">顏色</string>
+    <string name="calendar_created">已建立日曆</string>
+    <string name="calendar_create_failed">無法建立日曆</string>
+
+    <!-- Permissions -->
+    <string name="permission_title">輕鬆掌握每一天的行程</string>
+    <string name="permission_description">日曆需要存取您裝置上的日曆資料，以便顯示、建立與提醒您的行程。</string>
+    <string name="permission_grant">授予權限</string>
+    <string name="permission_open_settings">開啟設定</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">行程提醒</string>
+    <string name="notification_channel_description">即將到來的日曆行程提醒通知</string>
+</resources>
