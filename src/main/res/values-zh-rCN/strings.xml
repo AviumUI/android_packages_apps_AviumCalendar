@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The AviumUI Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">日历</string>
+
+    <!-- View Modes -->
+    <string name="view_month">月</string>
+    <string name="view_week">周</string>
+    <string name="view_day">日</string>
+    <string name="view_schedule">日程</string>
+
+    <!-- Navigation & Actions -->
+    <string name="today">今天</string>
+    <string name="tomorrow">明天</string>
+    <string name="yesterday">昨天</string>
+    <string name="previous_period">上一时段</string>
+    <string name="next_period">下一时段</string>
+    <string name="search">搜索</string>
+    <string name="search_events_hint">搜索日程、地点、备注…</string>
+    <string name="clear_search">清除</string>
+    <string name="close">关闭</string>
+    <string name="back">返回</string>
+    <string name="save">保存</string>
+    <string name="cancel">取消</string>
+    <string name="edit">编辑</string>
+    <string name="delete">删除</string>
+    <string name="create">创建</string>
+    <string name="ok">确定</string>
+    <string name="new_event">新建日程</string>
+    <string name="edit_event">编辑日程</string>
+    <string name="add_event">添加日程</string>
+    <string name="calendars">日历账户</string>
+    <string name="refresh">刷新</string>
+
+    <!-- Empty & Search States -->
+    <string name="no_events_day">当天暂无日程</string>
+    <string name="no_events_day_subtitle">点击下方按钮添加新的日程安排</string>
+    <string name="no_upcoming_events">暂无近期日程</string>
+    <string name="no_upcoming_events_subtitle">接下来的日程很轻松</string>
+    <string name="no_search_results">未找到匹配的日程</string>
+    <string name="search_prompt">输入关键词搜索已显示的日历日程</string>
+    <string name="untitled_event">（无标题）</string>
+    <string name="all_day">全天</string>
+    <string name="more_events">还有 %1$d 项</string>
+
+    <!-- Event Editor Fields -->
+    <string name="event_title_hint">添加标题</string>
+    <string name="event_title_required">请输入日程标题</string>
+    <string name="starts">开始</string>
+    <string name="ends">结束</string>
+    <string name="calendar_label">日历</string>
+    <string name="repeat_label">重复</string>
+    <string name="reminder_label">提醒</string>
+    <string name="location_label">地点</string>
+    <string name="location_hint">添加地点</string>
+    <string name="description_label">备注</string>
+    <string name="description_hint">添加说明或备注</string>
+    <string name="select_start_date">选择开始日期</string>
+    <string name="select_end_date">选择结束日期</string>
+    <string name="select_start_time">选择开始时间</string>
+    <string name="select_end_time">选择结束时间</string>
+    <string name="select_calendar">选择日历</string>
+    <string name="no_writable_calendar">没有可写入的日历</string>
+
+    <!-- Recurrence Options -->
+    <string name="recurrence_none">不重复</string>
+    <string name="recurrence_daily">每天</string>
+    <string name="recurrence_weekly">每周</string>
+    <string name="recurrence_monthly">每月</string>
+    <string name="recurrence_yearly">每年</string>
+    <string name="recurrence_custom">自定义重复</string>
+
+    <!-- Reminder Options -->
+    <string name="reminder_none">不提醒</string>
+    <string name="reminder_at_time">日程开始时</string>
+    <string name="reminder_10_min">提前 10 分钟</string>
+    <string name="reminder_30_min">提前 30 分钟</string>
+    <string name="reminder_1_hour">提前 1 小时</string>
+    <string name="reminder_1_day">提前 1 天</string>
+    <string name="reminder_custom_minutes">提前 %1$d 分钟</string>
+
+    <!-- Event Detail & Delete Dialog -->
+    <string name="delete_event_title">删除此日程？</string>
+    <string name="delete_event_message">该日程将从您的日历中永久移除。</string>
+    <string name="delete_recurring_message">删除此重复日程将移除该系列中的所有日程。</string>
+    <string name="event_saved">日程已保存</string>
+    <string name="event_deleted">日程已删除</string>
+    <string name="event_save_failed">保存日程失败</string>
+    <string name="open_in_maps">在地图中查看</string>
+    <string name="read_only_calendar">只读日历</string>
+
+    <!-- Calendar Manager & Local Calendars -->
+    <string name="manage_calendars">日历管理</string>
+    <string name="local_calendars_section">本机日历</string>
+    <string name="synced_calendars_section">同步账户</string>
+    <string name="default_local_calendar_name">我的日历</string>
+    <string name="local_account_subtitle">本机离线日历</string>
+    <string name="new_local_calendar">新建本机日历</string>
+    <string name="calendar_name_hint">日历名称</string>
+    <string name="calendar_color_label">颜色</string>
+    <string name="calendar_created">已创建日历</string>
+    <string name="calendar_create_failed">创建日历失败</string>
+
+    <!-- Permissions -->
+    <string name="permission_title">轻松掌控每一天的安排</string>
+    <string name="permission_description">日历需要访问您设备上的日历数据，以便查看、创建和提醒您的日程。</string>
+    <string name="permission_grant">授予权限</string>
+    <string name="permission_open_settings">前往设置</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">日程提醒</string>
+    <string name="notification_channel_description">即将到来的日历日程提醒通知</string>
+
+    <!-- Audit UX Additions -->
+    <string name="recurrence_weekdays">每个工作日（周一至周五）</string>
+    <string name="recurrence_biweekly">每两周</string>
+
+    <string name="reminder_all_day_9am">当天 09:00</string>
+    <string name="reminder_all_day_1_day_before">提前 1 天 09:00</string>
+    <string name="reminder_all_day_days_before">提前 %1$d 天 09:00</string>
+    <string name="reminder_all_day_1_week_before">提前 1 周 09:00</string>
+    <string name="reminder_1_week">提前 1 周</string>
+    <string name="reminder_custom_hours">提前 %1$d 小时</string>
+    <string name="reminder_custom_days">提前 %1$d 天</string>
+    <string name="reminder_custom_weeks">提前 %1$d 周</string>
+
+    <string name="delete_this_occurrence">仅删除此日程</string>
+    <string name="delete_all_occurrences">删除整个系列</string>
+    <string name="edit_recurring_title">编辑重复日程</string>
+    <string name="edit_recurring_message">您想仅修改此次日程，还是修改整个重复系列？</string>
+    <string name="edit_this_occurrence">仅修改此日程</string>
+    <string name="edit_all_occurrences">修改整个系列</string>
+
+    <string name="discard_changes_title">放弃未保存的更改？</string>
+    <string name="discard_changes_message">您对此日程所做的修改将会丢失。</string>
+    <string name="discard">放弃</string>
+    <string name="keep_editing">继续编辑</string>
+    <string name="end_time_adjusted">已自动将结束时间调整至开始时间之后</string>
+
+    <string name="settings">设置</string>
+    <string name="calendar_settings">日历设置</string>
+    <string name="first_day_of_week">每周起始日</string>
+    <string name="first_day_monday">周一</string>
+    <string name="first_day_sunday">周日</string>
+    <string name="first_day_system">跟随系统</string>
+    <string name="show_lunar_calendar">显示农历与节气</string>
+    <string name="show_lunar_calendar_subtitle">在月视图和日视图中显示农历日期、节气与传统节日</string>
+    <string name="default_reminder">默认提醒时间</string>
+    <string name="lunar_prefix">农历%1$s</string>
+
+    <string name="jump_to_month_title">跳转至年月</string>
+    <string name="previous_year">上一年</string>
+    <string name="next_year">下一年</string>
+
+    <string name="notification_snooze_10m">10 分钟后提醒</string>
+    <string name="notification_dismiss">忽略</string>
+
+    <string name="share_event">分享</string>
+    <string name="copy_event">复制</string>
+    <string name="event_copied">日程详情已复制</string>
+    <string name="no_maps_app">未找到可打开此地点的地图应用</string>
+
+    <string name="edit_local_calendar">编辑日历</string>
+    <string name="delete_calendar">删除日历</string>
+    <string name="delete_calendar_title">删除此日历？</string>
+    <string name="delete_calendar_message">“%1$s”中的所有日程将被永久删除。</string>
+    <string name="calendar_updated">日历已更新</string>
+    <string name="calendar_deleted">日历已删除</string>
+    <string name="calendar_update_failed">更新日历失败</string>
+    <string name="calendar_delete_failed">删除日历失败</string>
+    <string name="cannot_delete_last_calendar">无法删除最后一个可写入的日历</string>
+</resources>
