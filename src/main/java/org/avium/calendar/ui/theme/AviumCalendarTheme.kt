@@ -43,6 +43,7 @@ private val FallbackLightColorScheme = lightColorScheme(
     background = Color(0xFFFBF8FF),
     onBackground = Color(0xFF1A1B21),
     surface = Color(0xFFFBF8FF),
+    surfaceBright = Color(0xFFFBF8FF),
     onSurface = Color(0xFF1A1B21),
     surfaceVariant = Color(0xFFE1E2EC),
     onSurfaceVariant = Color(0xFF44464F),
@@ -71,6 +72,7 @@ private val FallbackDarkColorScheme = darkColorScheme(
     background = Color(0xFF121318),
     onBackground = Color(0xFFE3E2E9),
     surface = Color(0xFF121318),
+    surfaceBright = Color(0xFF38393F),
     onSurface = Color(0xFFE3E2E9),
     surfaceVariant = Color(0xFF44464F),
     onSurfaceVariant = Color(0xFFC5C6D0),
@@ -84,11 +86,11 @@ private val FallbackDarkColorScheme = darkColorScheme(
 )
 
 val ExpressiveCalendarShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(32.dp),
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
 val ExpressiveCalendarTypography = Typography(
@@ -97,6 +99,20 @@ val ExpressiveCalendarTypography = Typography(
         fontSize = 32.sp,
         lineHeight = 38.sp,
         letterSpacing = (-0.5).sp,
+        fontFeatureSettings = "tnum",
+    ),
+    headlineLarge = TextStyle(
+        fontWeight = FontWeight.Bold,
+        fontSize = 30.sp,
+        lineHeight = 36.sp,
+        letterSpacing = (-0.4).sp,
+        fontFeatureSettings = "tnum",
+    ),
+    headlineMedium = TextStyle(
+        fontWeight = FontWeight.Bold,
+        fontSize = 26.sp,
+        lineHeight = 32.sp,
+        letterSpacing = (-0.3).sp,
         fontFeatureSettings = "tnum",
     ),
     headlineSmall = TextStyle(
@@ -163,6 +179,20 @@ val ExpressiveCalendarTypography = Typography(
         fontSize = 34.sp,
         lineHeight = 40.sp,
         letterSpacing = (-0.6).sp,
+        fontFeatureSettings = "tnum",
+    ),
+    headlineLargeEmphasized = TextStyle(
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 32.sp,
+        lineHeight = 38.sp,
+        letterSpacing = (-0.5).sp,
+        fontFeatureSettings = "tnum",
+    ),
+    headlineMediumEmphasized = TextStyle(
+        fontWeight = FontWeight.Bold,
+        fontSize = 26.sp,
+        lineHeight = 32.sp,
+        letterSpacing = (-0.3).sp,
         fontFeatureSettings = "tnum",
     ),
     headlineSmallEmphasized = TextStyle(

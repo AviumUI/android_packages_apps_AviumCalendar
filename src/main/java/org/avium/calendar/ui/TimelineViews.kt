@@ -267,7 +267,7 @@ fun WeekView(
                 }
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            Spacer(modifier = Modifier.height(4.dp))
 
             MultiDayTimelineGrid(
                 dates = weekDates,
@@ -456,8 +456,8 @@ fun DayView(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = metrics.horizontalPadding, vertical = 6.dp),
-                    shape = RoundedCornerShape(22.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceBright,
                 ) {
                     Row(
                         modifier = Modifier
@@ -593,7 +593,7 @@ fun DayView(
                     }
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                Spacer(modifier = Modifier.height(4.dp))
 
                 MultiDayTimelineGrid(
                     dates = listOf(animatedDate),

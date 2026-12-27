@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -56,15 +57,15 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumFlexibleTopAppBar
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
@@ -82,6 +83,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -202,20 +204,28 @@ fun EventEditorScreen(
         onDraftChange(updated)
     }
 
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         topBar = {
-            TopAppBar(
+            MediumFlexibleTopAppBar(
+                scrollBehavior = scrollBehavior,
                 windowInsets = TopAppBarDefaults.windowInsets.union(
                     WindowInsets.displayCutout.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                 ),
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                 ),
                 navigationIcon = {
                     ExpressiveIconButton(
                         onClick = requestClose,
-                        modifier = Modifier.padding(start = 4.dp),
+                        size = 40.dp,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(start = 12.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
@@ -230,7 +240,6 @@ fun EventEditorScreen(
                         } else {
                             stringResource(R.string.edit_event)
                         },
-                        style = MaterialTheme.typography.titleLargeEmphasized,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -305,21 +314,28 @@ fun EventEditorScreen(
                     },
                     singleLine = true,
                     shape = RoundedCornerShape(20.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
+                    ),
                     textStyle = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                // MD3E Segmented Date & Time group (24dp outer / 6dp inner / 2dp gap)
+                // MD3E Segmented Date & Time group (20dp outer / 4dp inner / 2dp gap)
                 Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                     ExpressiveSegmentedItemSurface(
                         index = 0,
                         count = 3,
+                        outerRadius = 20.dp,
+                        innerRadius = 4.dp,
                         onClick = toggleAllDay,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        containerColor = MaterialTheme.colorScheme.surfaceBright,
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .defaultMinSize(minHeight = 72.dp)
                                 .padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -343,7 +359,7 @@ fun EventEditorScreen(
                                 )
                             }
                             Spacer(modifier = Modifier.width(8.dp))
-                            Switch(
+                            ExpressiveSwitch(
                                 checked = draft.allDay,
                                 onCheckedChange = null,
                             )
@@ -353,8 +369,10 @@ fun EventEditorScreen(
                     ExpressiveSegmentedItemSurface(
                         index = 1,
                         count = 3,
+                        outerRadius = 20.dp,
+                        innerRadius = 4.dp,
                         onClick = null,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        containerColor = MaterialTheme.colorScheme.surfaceBright,
                     ) {
                         DateTimeEditorRow(
                             label = stringResource(R.string.starts),
@@ -369,8 +387,10 @@ fun EventEditorScreen(
                     ExpressiveSegmentedItemSurface(
                         index = 2,
                         count = 3,
+                        outerRadius = 20.dp,
+                        innerRadius = 4.dp,
                         onClick = null,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        containerColor = MaterialTheme.colorScheme.surfaceBright,
                     ) {
                         DateTimeEditorRow(
                             label = stringResource(R.string.ends),
@@ -389,16 +409,19 @@ fun EventEditorScreen(
                     ExpressiveSegmentedItemSurface(
                         index = 0,
                         count = optionsCount,
+                        outerRadius = 20.dp,
+                        innerRadius = 4.dp,
                         onClick = if (canChangeCalendar) {
                             { showCalendarDialog = true }
                         } else {
                             null
                         },
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        containerColor = MaterialTheme.colorScheme.surfaceBright,
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .defaultMinSize(minHeight = 72.dp)
                                 .padding(horizontal = 16.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -446,8 +469,10 @@ fun EventEditorScreen(
                         ExpressiveSegmentedItemSurface(
                             index = 1,
                             count = optionsCount,
+                            outerRadius = 20.dp,
+                            innerRadius = 4.dp,
                             onClick = { showRecurrenceDialog = true },
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            containerColor = MaterialTheme.colorScheme.surfaceBright,
                         ) {
                             EditorOptionRowContent(
                                 icon = Icons.Rounded.Repeat,
@@ -465,8 +490,10 @@ fun EventEditorScreen(
                     ExpressiveSegmentedItemSurface(
                         index = optionsCount - 1,
                         count = optionsCount,
+                        outerRadius = 20.dp,
+                        innerRadius = 4.dp,
                         onClick = { showReminderDialog = true },
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        containerColor = MaterialTheme.colorScheme.surfaceBright,
                     ) {
                         EditorOptionRowContent(
                             icon = Icons.Rounded.Notifications,
@@ -489,6 +516,10 @@ fun EventEditorScreen(
                     },
                     singleLine = true,
                     shape = RoundedCornerShape(20.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
+                    ),
                     modifier = Modifier.fillMaxWidth(),
                 )
 
@@ -506,6 +537,10 @@ fun EventEditorScreen(
                     minLines = 3,
                     maxLines = 6,
                     shape = RoundedCornerShape(20.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
+                    ),
                     modifier = Modifier.fillMaxWidth(),
                 )
 
@@ -525,7 +560,8 @@ fun EventEditorScreen(
             DatePickerDialog(
                 onDismissRequest = { activeDatePicker = null },
                 confirmButton = {
-                    TextButton(
+                    Button(
+                        shapes = ButtonDefaults.shapes(),
                         onClick = {
                             val pickedMs = datePickerState.selectedDateMillis
                             if (pickedMs != null) {
@@ -570,7 +606,10 @@ fun EventEditorScreen(
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { activeDatePicker = null }) {
+                    OutlinedButton(
+                        onClick = { activeDatePicker = null },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
                         Text(stringResource(R.string.cancel))
                     }
                 },
@@ -593,6 +632,8 @@ fun EventEditorScreen(
 
             AlertDialog(
                 onDismissRequest = { activeTimePicker = null },
+                shape = RoundedCornerShape(28.dp),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 title = {
                     Text(
                         text = if (currentTimePicker == ActiveTimePicker.START) {
@@ -600,6 +641,7 @@ fun EventEditorScreen(
                         } else {
                             stringResource(R.string.select_end_time)
                         },
+                        style = MaterialTheme.typography.headlineSmallEmphasized,
                     )
                 },
                 text = {
@@ -613,7 +655,8 @@ fun EventEditorScreen(
                     }
                 },
                 confirmButton = {
-                    TextButton(
+                    Button(
+                        shapes = ButtonDefaults.shapes(),
                         onClick = {
                             val picked = LocalTime.of(timePickerState.hour, timePickerState.minute)
                             val updated = if (currentTimePicker == ActiveTimePicker.START) {
@@ -651,7 +694,10 @@ fun EventEditorScreen(
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { activeTimePicker = null }) {
+                    OutlinedButton(
+                        onClick = { activeTimePicker = null },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
                         Text(stringResource(R.string.cancel))
                     }
                 },
@@ -663,7 +709,14 @@ fun EventEditorScreen(
     if (showCalendarDialog) {
         AlertDialog(
             onDismissRequest = { showCalendarDialog = false },
-            title = { Text(stringResource(R.string.select_calendar)) },
+            shape = RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            title = {
+                Text(
+                    text = stringResource(R.string.select_calendar),
+                    style = MaterialTheme.typography.headlineSmallEmphasized,
+                )
+            },
             text = {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -673,9 +726,9 @@ fun EventEditorScreen(
                         ExpressiveSegmentedItemSurface(
                             index = index,
                             count = writableCalendars.size,
-                            outerRadius = 18.dp,
-                            innerRadius = 6.dp,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            outerRadius = 20.dp,
+                            innerRadius = 4.dp,
+                            containerColor = MaterialTheme.colorScheme.surfaceBright,
                             onClick = {
                                 onDraftChange(draft.copy(calendarId = cal.id))
                                 showCalendarDialog = false
@@ -724,7 +777,10 @@ fun EventEditorScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showCalendarDialog = false }) {
+                OutlinedButton(
+                    onClick = { showCalendarDialog = false },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
                     Text(stringResource(R.string.close))
                 }
             },
@@ -743,7 +799,14 @@ fun EventEditorScreen(
         }
         AlertDialog(
             onDismissRequest = { showRecurrenceDialog = false },
-            title = { Text(stringResource(R.string.repeat_label)) },
+            shape = RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            title = {
+                Text(
+                    text = stringResource(R.string.repeat_label),
+                    style = MaterialTheme.typography.headlineSmallEmphasized,
+                )
+            },
             text = {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -755,9 +818,9 @@ fun EventEditorScreen(
                         ExpressiveSegmentedItemSurface(
                             index = index,
                             count = totalCount,
-                            outerRadius = 18.dp,
-                            innerRadius = 6.dp,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            outerRadius = 20.dp,
+                            innerRadius = 4.dp,
+                            containerColor = MaterialTheme.colorScheme.surfaceBright,
                             onClick = {
                                 onDraftChange(draft.copy(recurrence = option, preserveCustomRrule = null))
                                 showRecurrenceDialog = false
@@ -784,9 +847,9 @@ fun EventEditorScreen(
                     ExpressiveSegmentedItemSurface(
                         index = entries.size,
                         count = totalCount,
-                        outerRadius = 18.dp,
-                        innerRadius = 6.dp,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        outerRadius = 20.dp,
+                        innerRadius = 4.dp,
+                        containerColor = MaterialTheme.colorScheme.surfaceBright,
                         onClick = {
                             showRecurrenceDialog = false
                             showCustomRecurrenceDialog = true
@@ -823,7 +886,10 @@ fun EventEditorScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showRecurrenceDialog = false }) {
+                OutlinedButton(
+                    onClick = { showRecurrenceDialog = false },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
                     Text(stringResource(R.string.close))
                 }
             },
@@ -862,7 +928,14 @@ fun EventEditorScreen(
 
         AlertDialog(
             onDismissRequest = { showReminderDialog = false },
-            title = { Text(stringResource(R.string.reminder_label)) },
+            shape = RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            title = {
+                Text(
+                    text = stringResource(R.string.reminder_label),
+                    style = MaterialTheme.typography.headlineSmallEmphasized,
+                )
+            },
             text = {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -872,9 +945,9 @@ fun EventEditorScreen(
                     ExpressiveSegmentedItemSurface(
                         index = 0,
                         count = totalCount,
-                        outerRadius = 18.dp,
-                        innerRadius = 6.dp,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        outerRadius = 20.dp,
+                        innerRadius = 4.dp,
+                        containerColor = MaterialTheme.colorScheme.surfaceBright,
                         onClick = {
                             onDraftChange(draft.copy(reminderMinutes = emptyList()))
                         },
@@ -909,9 +982,9 @@ fun EventEditorScreen(
                         ExpressiveSegmentedItemSurface(
                             index = idx + 1,
                             count = totalCount,
-                            outerRadius = 18.dp,
-                            innerRadius = 6.dp,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            outerRadius = 20.dp,
+                            innerRadius = 4.dp,
+                            containerColor = MaterialTheme.colorScheme.surfaceBright,
                             onClick = toggle,
                         ) {
                             Row(
@@ -935,7 +1008,10 @@ fun EventEditorScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showReminderDialog = false }) {
+                Button(
+                    onClick = { showReminderDialog = false },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
                     Text(stringResource(R.string.ok))
                 }
             },
@@ -945,7 +1021,14 @@ fun EventEditorScreen(
     if (showDiscardDialog) {
         AlertDialog(
             onDismissRequest = { showDiscardDialog = false },
-            title = { Text(stringResource(R.string.discard_changes_title)) },
+            shape = RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            title = {
+                Text(
+                    text = stringResource(R.string.discard_changes_title),
+                    style = MaterialTheme.typography.headlineSmallEmphasized,
+                )
+            },
             text = { Text(stringResource(R.string.discard_changes_message)) },
             confirmButton = {
                 Button(
@@ -963,7 +1046,7 @@ fun EventEditorScreen(
                 }
             },
             dismissButton = {
-                TextButton(
+                OutlinedButton(
                     onClick = { showDiscardDialog = false },
                     shapes = ButtonDefaults.shapes(),
                 ) {
@@ -1110,6 +1193,7 @@ private fun EditorOptionRowContent(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .defaultMinSize(minHeight = 72.dp)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1189,7 +1273,14 @@ private fun CustomRecurrenceDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.recurrence_custom_title)) },
+        shape = RoundedCornerShape(28.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        title = {
+            Text(
+                text = stringResource(R.string.recurrence_custom_title),
+                style = MaterialTheme.typography.headlineSmallEmphasized,
+            )
+        },
         text = {
             Column(
                 modifier = Modifier
@@ -1226,7 +1317,7 @@ private fun CustomRecurrenceDialog(
                                     color = if (isSelected) {
                                         MaterialTheme.colorScheme.primaryContainer
                                     } else {
-                                        MaterialTheme.colorScheme.surfaceContainerHigh
+                                        MaterialTheme.colorScheme.surfaceBright
                                     },
                                     contentColor = if (isSelected) {
                                         MaterialTheme.colorScheme.onPrimaryContainer
@@ -1258,8 +1349,8 @@ private fun CustomRecurrenceDialog(
 
                 // Interval stepper (1..30)
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceBright,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Row(
@@ -1352,7 +1443,7 @@ private fun CustomRecurrenceDialog(
                                     color = if (picked) {
                                         MaterialTheme.colorScheme.primary
                                     } else {
-                                        MaterialTheme.colorScheme.surfaceContainerHigh
+                                        MaterialTheme.colorScheme.surfaceBright
                                     },
                                     contentColor = if (picked) {
                                         MaterialTheme.colorScheme.onPrimary
@@ -1392,9 +1483,9 @@ private fun CustomRecurrenceDialog(
                     ExpressiveSegmentedItemSurface(
                         index = 0,
                         count = 3,
-                        outerRadius = 18.dp,
-                        innerRadius = 6.dp,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        outerRadius = 20.dp,
+                        innerRadius = 4.dp,
+                        containerColor = MaterialTheme.colorScheme.surfaceBright,
                         onClick = { endMode = CustomRecurrenceEndMode.NEVER },
                     ) {
                         Row(
@@ -1420,9 +1511,9 @@ private fun CustomRecurrenceDialog(
                     ExpressiveSegmentedItemSurface(
                         index = 1,
                         count = 3,
-                        outerRadius = 18.dp,
-                        innerRadius = 6.dp,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        outerRadius = 20.dp,
+                        innerRadius = 4.dp,
+                        containerColor = MaterialTheme.colorScheme.surfaceBright,
                         onClick = { endMode = CustomRecurrenceEndMode.COUNT },
                     ) {
                         Column(
@@ -1505,9 +1596,9 @@ private fun CustomRecurrenceDialog(
                     ExpressiveSegmentedItemSurface(
                         index = 2,
                         count = 3,
-                        outerRadius = 18.dp,
-                        innerRadius = 6.dp,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        outerRadius = 20.dp,
+                        innerRadius = 4.dp,
+                        containerColor = MaterialTheme.colorScheme.surfaceBright,
                         onClick = {
                             endMode = CustomRecurrenceEndMode.UNTIL
                             showUntilDatePicker = true
@@ -1568,7 +1659,7 @@ private fun CustomRecurrenceDialog(
             }
         },
         dismissButton = {
-            TextButton(
+            OutlinedButton(
                 onClick = onDismiss,
                 shapes = ButtonDefaults.shapes(),
             ) {
@@ -1583,7 +1674,8 @@ private fun CustomRecurrenceDialog(
         DatePickerDialog(
             onDismissRequest = { showUntilDatePicker = false },
             confirmButton = {
-                TextButton(
+                Button(
+                    shapes = ButtonDefaults.shapes(),
                     onClick = {
                         pickerState.selectedDateMillis?.let { ms ->
                             val picked = Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate()
@@ -1596,7 +1688,10 @@ private fun CustomRecurrenceDialog(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showUntilDatePicker = false }) {
+                OutlinedButton(
+                    onClick = { showUntilDatePicker = false },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
                     Text(stringResource(R.string.cancel))
                 }
             },

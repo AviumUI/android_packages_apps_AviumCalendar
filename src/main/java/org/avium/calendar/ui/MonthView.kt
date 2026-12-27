@@ -305,7 +305,7 @@ fun MonthView(
                             .fillMaxHeight()
                             .padding(bottom = 8.dp),
                         shape = RoundedCornerShape(28.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        color = MaterialTheme.colorScheme.surfaceBright,
                     ) {
                         AnimatedSelectedDayAgenda(
                             selectedDate = selectedDate,
@@ -381,7 +381,7 @@ fun MonthView(
                         .fillMaxWidth()
                         .weight(1f),
                     shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    color = MaterialTheme.colorScheme.surfaceBright,
                 ) {
                     AnimatedSelectedDayAgenda(
                         selectedDate = selectedDate,

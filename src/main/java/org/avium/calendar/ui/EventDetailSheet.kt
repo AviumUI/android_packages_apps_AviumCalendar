@@ -55,7 +55,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -217,7 +216,7 @@ fun EventDetailSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Box(
             modifier = Modifier.fillMaxWidth(),
@@ -288,8 +287,10 @@ fun EventDetailSheet(
                         ExpressiveSegmentedItemSurface(
                             index = index,
                             count = detailRows.size,
+                            outerRadius = 20.dp,
+                            innerRadius = 4.dp,
                             onClick = row.onClick,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            containerColor = MaterialTheme.colorScheme.surfaceBright,
                             contentColor = MaterialTheme.colorScheme.onSurface,
                         ) {
                             Row(
@@ -477,15 +478,22 @@ fun EventDetailSheet(
         if (isRecurring) {
             AlertDialog(
                 onDismissRequest = { showDeleteConfirm = false },
-                title = { Text(text = stringResource(R.string.delete_event_title)) },
+                shape = RoundedCornerShape(28.dp),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                title = {
+                    Text(
+                        text = stringResource(R.string.delete_event_title),
+                        style = MaterialTheme.typography.headlineSmallEmphasized,
+                    )
+                },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                         ExpressiveSegmentedItemSurface(
                             index = 0,
                             count = 2,
-                            outerRadius = 18.dp,
-                            innerRadius = 6.dp,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            outerRadius = 20.dp,
+                            innerRadius = 4.dp,
+                            containerColor = MaterialTheme.colorScheme.surfaceBright,
                             onClick = {
                                 showDeleteConfirm = false
                                 onDeleteSingleOccurrence()
@@ -503,9 +511,9 @@ fun EventDetailSheet(
                         ExpressiveSegmentedItemSurface(
                             index = 1,
                             count = 2,
-                            outerRadius = 18.dp,
-                            innerRadius = 6.dp,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            outerRadius = 20.dp,
+                            innerRadius = 4.dp,
+                            containerColor = MaterialTheme.colorScheme.surfaceBright,
                             onClick = {
                                 showDeleteConfirm = false
                                 onDeleteSeries()
@@ -523,7 +531,10 @@ fun EventDetailSheet(
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { showDeleteConfirm = false }) {
+                    OutlinedButton(
+                        onClick = { showDeleteConfirm = false },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
                         Text(text = stringResource(R.string.cancel))
                     }
                 },
@@ -531,7 +542,14 @@ fun EventDetailSheet(
         } else {
             AlertDialog(
                 onDismissRequest = { showDeleteConfirm = false },
-                title = { Text(text = stringResource(R.string.delete_event_title)) },
+                shape = RoundedCornerShape(28.dp),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                title = {
+                    Text(
+                        text = stringResource(R.string.delete_event_title),
+                        style = MaterialTheme.typography.headlineSmallEmphasized,
+                    )
+                },
                 text = { Text(text = stringResource(R.string.delete_event_message)) },
                 confirmButton = {
                     Button(
@@ -549,7 +567,7 @@ fun EventDetailSheet(
                     }
                 },
                 dismissButton = {
-                    TextButton(
+                    OutlinedButton(
                         onClick = { showDeleteConfirm = false },
                         shapes = ButtonDefaults.shapes(),
                     ) {
@@ -563,15 +581,22 @@ fun EventDetailSheet(
     if (showEditScopeDialog) {
         AlertDialog(
             onDismissRequest = { showEditScopeDialog = false },
-            title = { Text(text = stringResource(R.string.edit_recurring_title)) },
+            shape = RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            title = {
+                Text(
+                    text = stringResource(R.string.edit_recurring_title),
+                    style = MaterialTheme.typography.headlineSmallEmphasized,
+                )
+            },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                     ExpressiveSegmentedItemSurface(
                         index = 0,
                         count = 2,
-                        outerRadius = 18.dp,
-                        innerRadius = 6.dp,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        outerRadius = 20.dp,
+                        innerRadius = 4.dp,
+                        containerColor = MaterialTheme.colorScheme.surfaceBright,
                         onClick = {
                             showEditScopeDialog = false
                             onEdit(RecurrenceEditScope.SINGLE_INSTANCE)
@@ -589,9 +614,9 @@ fun EventDetailSheet(
                     ExpressiveSegmentedItemSurface(
                         index = 1,
                         count = 2,
-                        outerRadius = 18.dp,
-                        innerRadius = 6.dp,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        outerRadius = 20.dp,
+                        innerRadius = 4.dp,
+                        containerColor = MaterialTheme.colorScheme.surfaceBright,
                         onClick = {
                             showEditScopeDialog = false
                             onEdit(RecurrenceEditScope.ALL_IN_SERIES)
@@ -609,7 +634,10 @@ fun EventDetailSheet(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showEditScopeDialog = false }) {
+                OutlinedButton(
+                    onClick = { showEditScopeDialog = false },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
                     Text(text = stringResource(R.string.cancel))
                 }
             },

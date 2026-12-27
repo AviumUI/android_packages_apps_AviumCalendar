@@ -7,6 +7,7 @@ package org.avium.calendar.ui
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -55,11 +57,10 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.FilledTonalToggleButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -116,7 +117,7 @@ fun CalendarManagerSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Box(
             modifier = Modifier.fillMaxWidth(),
@@ -140,14 +141,9 @@ fun CalendarManagerSheet(
                     modifier = Modifier.padding(horizontal = 4.dp),
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
-
                 if (localCalendars.isNotEmpty()) {
-                    Text(
-                        text = stringResource(R.string.local_calendars_section),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+                    ExpressiveSectionHeader(
+                        title = stringResource(R.string.local_calendars_section),
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                         localCalendars.forEachIndexed { index, cal ->
@@ -161,15 +157,11 @@ fun CalendarManagerSheet(
                             )
                         }
                     }
-                    Spacer(modifier = Modifier.height(16.dp))
                 }
 
                 if (syncedCalendars.isNotEmpty()) {
-                    Text(
-                        text = stringResource(R.string.synced_calendars_section),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+                    ExpressiveSectionHeader(
+                        title = stringResource(R.string.synced_calendars_section),
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                         syncedCalendars.forEachIndexed { index, cal ->
@@ -183,8 +175,9 @@ fun CalendarManagerSheet(
                             )
                         }
                     }
-                    Spacer(modifier = Modifier.height(16.dp))
                 }
+
+                Spacer(modifier = Modifier.height(20.dp))
 
                 FilledTonalButton(
                     onClick = { showCreateDialog = true },
@@ -293,13 +286,13 @@ fun CalendarSettingsSheet(
             null
         }
     }
-    val totalSettingsCount = if (showChinaHolidays) 7 else 5
+    val holidayGroupCount = if (showChinaHolidays) 3 else 1
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Box(
             modifier = Modifier.fillMaxWidth(),
@@ -323,19 +316,24 @@ fun CalendarSettingsSheet(
                     modifier = Modifier.padding(horizontal = 4.dp),
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
-
+                // Group 1: Display
+                ExpressiveSectionHeader(
+                    title = stringResource(R.string.settings_section_display),
+                )
                 Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                     // 1. First day of week (official MD3E Connected ToggleButton group)
                     ExpressiveSegmentedItemSurface(
                         index = 0,
-                        count = totalSettingsCount,
+                        count = 3,
+                        outerRadius = 20.dp,
+                        innerRadius = 4.dp,
                         onClick = null,
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        containerColor = MaterialTheme.colorScheme.surfaceBright,
                     ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .defaultMinSize(minHeight = 72.dp)
                                 .padding(horizontal = 16.dp, vertical = 14.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
@@ -376,7 +374,7 @@ fun CalendarSettingsSheet(
                                         },
                                         shapes = shapes,
                                         colors = ToggleButtonDefaults.filledTonalToggleButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                             checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                             checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -409,13 +407,16 @@ fun CalendarSettingsSheet(
                     // 2. Show ISO week numbers
                     ExpressiveSegmentedItemSurface(
                         index = 1,
-                        count = totalSettingsCount,
+                        count = 3,
+                        outerRadius = 20.dp,
+                        innerRadius = 4.dp,
                         onClick = { onShowWeekNumbersChange(!showWeekNumbers) },
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        containerColor = MaterialTheme.colorScheme.surfaceBright,
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .defaultMinSize(minHeight = 72.dp)
                                 .padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -441,7 +442,7 @@ fun CalendarSettingsSheet(
                                 )
                             }
                             Spacer(modifier = Modifier.width(10.dp))
-                            Switch(
+                            ExpressiveSwitch(
                                 checked = showWeekNumbers,
                                 onCheckedChange = null,
                             )
@@ -451,13 +452,16 @@ fun CalendarSettingsSheet(
                     // 3. Show Chinese lunar calendar
                     ExpressiveSegmentedItemSurface(
                         index = 2,
-                        count = totalSettingsCount,
+                        count = 3,
+                        outerRadius = 20.dp,
+                        innerRadius = 4.dp,
                         onClick = { onShowLunarChange(!showLunar) },
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        containerColor = MaterialTheme.colorScheme.surfaceBright,
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .defaultMinSize(minHeight = 72.dp)
                                 .padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -483,23 +487,32 @@ fun CalendarSettingsSheet(
                                 )
                             }
                             Spacer(modifier = Modifier.width(10.dp))
-                            Switch(
+                            ExpressiveSwitch(
                                 checked = showLunar,
                                 onCheckedChange = null,
                             )
                         }
                     }
+                }
 
-                    // 4. Show Chinese statutory holidays
+                // Group 2: Holidays
+                ExpressiveSectionHeader(
+                    title = stringResource(R.string.settings_section_holidays),
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                    // Show Chinese statutory holidays
                     ExpressiveSegmentedItemSurface(
-                        index = 3,
-                        count = totalSettingsCount,
+                        index = 0,
+                        count = holidayGroupCount,
+                        outerRadius = 20.dp,
+                        innerRadius = 4.dp,
                         onClick = { onShowChinaHolidaysChange(!showChinaHolidays) },
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        containerColor = MaterialTheme.colorScheme.surfaceBright,
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .defaultMinSize(minHeight = 72.dp)
                                 .padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -525,7 +538,7 @@ fun CalendarSettingsSheet(
                                 )
                             }
                             Spacer(modifier = Modifier.width(10.dp))
-                            Switch(
+                            ExpressiveSwitch(
                                 checked = showChinaHolidays,
                                 onCheckedChange = null,
                             )
@@ -533,16 +546,19 @@ fun CalendarSettingsSheet(
                     }
 
                     if (showChinaHolidays) {
-                        // 5. Auto-update holidays online
+                        // Auto-update holidays online
                         ExpressiveSegmentedItemSurface(
-                            index = 4,
-                            count = totalSettingsCount,
+                            index = 1,
+                            count = holidayGroupCount,
+                            outerRadius = 20.dp,
+                            innerRadius = 4.dp,
                             onClick = { onAutoSyncChinaHolidaysChange(!autoSyncChinaHolidays) },
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            containerColor = MaterialTheme.colorScheme.surfaceBright,
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .defaultMinSize(minHeight = 72.dp)
                                     .padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
@@ -568,14 +584,14 @@ fun CalendarSettingsSheet(
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(10.dp))
-                                Switch(
+                                ExpressiveSwitch(
                                     checked = autoSyncChinaHolidays,
                                     onCheckedChange = null,
                                 )
                             }
                         }
 
-                        // 6. Update holiday data now
+                        // Update holiday data now
                         val syncStatusText = when {
                             isSyncingChinaHolidays -> stringResource(R.string.sync_china_holidays_syncing)
                             lastSyncFormatted != null -> stringResource(
@@ -586,16 +602,20 @@ fun CalendarSettingsSheet(
                             else -> stringResource(R.string.sync_china_holidays_status_offline, yearsSpan)
                         }
                         ExpressiveSegmentedItemSurface(
-                            index = 5,
-                            count = totalSettingsCount,
+                            index = 2,
+                            count = holidayGroupCount,
+                            outerRadius = 20.dp,
+                            innerRadius = 4.dp,
                             enabled = !isSyncingChinaHolidays,
                             onClick = onSyncChinaHolidaysNow,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            containerColor = MaterialTheme.colorScheme.surfaceBright,
                         ) {
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .defaultMinSize(minHeight = 72.dp)
                                     .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalArrangement = Arrangement.Center,
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -638,17 +658,26 @@ fun CalendarSettingsSheet(
                             }
                         }
                     }
+                }
 
+                // Group 3: Reminders
+                ExpressiveSectionHeader(
+                    title = stringResource(R.string.settings_section_reminders),
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                     // Default reminder time
                     ExpressiveSegmentedItemSurface(
-                        index = totalSettingsCount - 1,
-                        count = totalSettingsCount,
+                        index = 0,
+                        count = 1,
+                        outerRadius = 20.dp,
+                        innerRadius = 4.dp,
                         onClick = { showDefaultReminderDialog = true },
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        containerColor = MaterialTheme.colorScheme.surfaceBright,
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .defaultMinSize(minHeight = 72.dp)
                                 .padding(horizontal = 16.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -684,7 +713,14 @@ fun CalendarSettingsSheet(
         val options = ReminderOption.entries
         AlertDialog(
             onDismissRequest = { showDefaultReminderDialog = false },
-            title = { Text(stringResource(R.string.default_reminder)) },
+            shape = RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            title = {
+                Text(
+                    text = stringResource(R.string.default_reminder),
+                    style = MaterialTheme.typography.headlineSmallEmphasized,
+                )
+            },
             text = {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -694,9 +730,9 @@ fun CalendarSettingsSheet(
                         ExpressiveSegmentedItemSurface(
                             index = index,
                             count = options.size,
-                            outerRadius = 18.dp,
-                            innerRadius = 6.dp,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            outerRadius = 20.dp,
+                            innerRadius = 4.dp,
+                            containerColor = MaterialTheme.colorScheme.surfaceBright,
                             onClick = {
                                 onDefaultReminderChange(option.minutes)
                                 showDefaultReminderDialog = false
@@ -723,7 +759,7 @@ fun CalendarSettingsSheet(
                 }
             },
             confirmButton = {
-                TextButton(
+                OutlinedButton(
                     onClick = { showDefaultReminderDialog = false },
                     shapes = ButtonDefaults.shapes(),
                 ) {
@@ -747,13 +783,16 @@ private fun CalendarToggleRow(
     ExpressiveSegmentedItemSurface(
         index = index,
         count = count,
+        outerRadius = 20.dp,
+        innerRadius = 4.dp,
         onClick = { onToggle(!calendar.visible) },
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        containerColor = MaterialTheme.colorScheme.surfaceBright,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .defaultMinSize(minHeight = 72.dp)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -823,7 +862,14 @@ private fun LocalCalendarEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(titleRes)) },
+        shape = RoundedCornerShape(28.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        title = {
+            Text(
+                text = stringResource(titleRes),
+                style = MaterialTheme.typography.headlineSmallEmphasized,
+            )
+        },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -906,14 +952,16 @@ private fun LocalCalendarEditorDialog(
                     }
                 }
                 if (onDelete != null && canDelete) {
-                    TextButton(
+                    OutlinedButton(
                         onClick = { showDeleteConfirm = true },
+                        shapes = ButtonDefaults.shapes(),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.55f)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error,
+                        ),
                         modifier = Modifier.align(Alignment.Start),
                     ) {
-                        Text(
-                            text = stringResource(R.string.delete_calendar),
-                            color = MaterialTheme.colorScheme.error,
-                        )
+                        Text(text = stringResource(R.string.delete_calendar))
                     }
                 }
             }
@@ -928,7 +976,7 @@ private fun LocalCalendarEditorDialog(
             }
         },
         dismissButton = {
-            TextButton(
+            OutlinedButton(
                 onClick = onDismiss,
                 shapes = ButtonDefaults.shapes(),
             ) {
@@ -940,7 +988,14 @@ private fun LocalCalendarEditorDialog(
     if (showDeleteConfirm && onDelete != null) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            title = { Text(stringResource(R.string.delete_calendar_title)) },
+            shape = RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            title = {
+                Text(
+                    text = stringResource(R.string.delete_calendar_title),
+                    style = MaterialTheme.typography.headlineSmallEmphasized,
+                )
+            },
             text = { Text(stringResource(R.string.delete_calendar_message, initialName)) },
             confirmButton = {
                 Button(
@@ -958,7 +1013,7 @@ private fun LocalCalendarEditorDialog(
                 }
             },
             dismissButton = {
-                TextButton(
+                OutlinedButton(
                     onClick = { showDeleteConfirm = false },
                     shapes = ButtonDefaults.shapes(),
                 ) {
