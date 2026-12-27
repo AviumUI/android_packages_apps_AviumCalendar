@@ -234,4 +234,8 @@
     <string name="avium_ptr_release">Release to refresh</string>
     <string name="avium_ptr_refreshing">Refreshing…</string>
     <string name="avium_ptr_done">Updated</string>
+    <!-- Settings Category Headers -->
+    <string name="settings_section_display">Display</string>
+    <string name="settings_section_holidays">Holidays</string>
+    <string name="settings_section_reminders">Reminders</string>
 </resources>

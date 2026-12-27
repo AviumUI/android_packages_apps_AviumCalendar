@@ -75,6 +75,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
@@ -87,25 +88,27 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButtonMenu
 import androidx.compose.material3.FloatingActionButtonMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleFloatingActionButton
 import androidx.compose.material3.ToggleFloatingActionButtonDefaults.animateIcon
@@ -201,9 +204,9 @@ fun ExpressiveSegmentedItemSurface(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    outerRadius: Dp = 24.dp,
-    innerRadius: Dp = 6.dp,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    outerRadius: Dp = 20.dp,
+    innerRadius: Dp = 4.dp,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceBright,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     hapticEnabled: Boolean = true,
     content: @Composable () -> Unit,
@@ -336,6 +339,8 @@ fun ExpressiveIconButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     size: Dp = 40.dp,
+    containerColor: Color = Color.Transparent,
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
     hapticType: HapticFeedbackType? = HapticFeedbackType.TextHandleMove,
     content: @Composable () -> Unit,
 ) {
@@ -349,29 +354,83 @@ fun ExpressiveIconButton(
         label = "cal_icon_btn_scale",
     )
 
-    Box(
+    Surface(
+        shape = CircleShape,
+        color = containerColor,
+        contentColor = contentColor,
         modifier = modifier
             .size(size)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
-            }
-            .clip(CircleShape)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = ripple(bounded = true),
-                enabled = enabled,
-                onClick = {
-                    if (hapticType != null) {
-                        haptic.performHapticFeedback(hapticType)
-                    }
-                    onClick()
-                },
-            ),
-        contentAlignment = Alignment.Center,
+            },
     ) {
-        content()
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = ripple(bounded = true),
+                    enabled = enabled,
+                    onClick = {
+                        if (hapticType != null) {
+                            haptic.performHapticFeedback(hapticType)
+                        }
+                        onClick()
+                    },
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            content()
+        }
     }
+}
+
+/**
+ * Android 17 Settings Material 3 Expressive Switch with Check/Close thumb glyphs.
+ */
+@Composable
+fun ExpressiveSwitch(
+    checked: Boolean,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    Switch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        modifier = modifier,
+        enabled = enabled,
+        thumbContent = {
+            Icon(
+                imageVector = if (checked) Icons.Rounded.Check else Icons.Rounded.Close,
+                contentDescription = null,
+                modifier = Modifier.size(SwitchDefaults.IconSize),
+                tint = if (checked) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHighest
+                },
+            )
+        },
+    )
+}
+
+/**
+ * Android 17 Settings Material 3 Expressive category header.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun ExpressiveSectionHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelLargeEmphasized,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = modifier.padding(start = 8.dp, top = 20.dp, bottom = 8.dp),
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -418,7 +477,7 @@ fun CalendarHomeScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             topBar = {
                 AnimatedContent(
@@ -729,7 +788,7 @@ private fun CalendarHeaderBar(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
             .windowInsetsPadding(
                 WindowInsets.statusBars
                     .union(WindowInsets.displayCutout)
@@ -969,7 +1028,7 @@ private fun ExpressiveViewModePillBar(
                 },
                 shapes = shapes,
                 colors = ToggleButtonDefaults.filledTonalToggleButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = MaterialTheme.colorScheme.surfaceBright,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -1021,7 +1080,7 @@ private fun SearchTopBar(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
             .windowInsetsPadding(
                 WindowInsets.statusBars
                     .union(WindowInsets.displayCutout)
@@ -1039,13 +1098,18 @@ private fun SearchTopBar(
                 ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ExpressiveIconButton(onClick = onClose) {
+            ExpressiveIconButton(
+                onClick = onClose,
+                size = 40.dp,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = stringResource(R.string.back),
                 )
             }
-            Spacer(modifier = Modifier.width(4.dp))
+            Spacer(modifier = Modifier.width(8.dp))
             OutlinedTextField(
                 value = query,
                 onValueChange = onQueryChange,
@@ -1062,8 +1126,8 @@ private fun SearchTopBar(
                 singleLine = true,
                 shape = RoundedCornerShape(24.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceBright,
                     focusedBorderColor = Color.Transparent,
                     unfocusedBorderColor = Color.Transparent,
                 ),
@@ -1183,8 +1247,8 @@ fun EventAgendaCard(
         index = index,
         count = count,
         onClick = onClick,
-        outerRadius = 24.dp,
-        innerRadius = 6.dp,
+        outerRadius = 20.dp,
+        innerRadius = 4.dp,
         containerColor = containerColor,
         contentColor = contentColor,
     ) {
@@ -1279,11 +1343,13 @@ private fun YearMonthJumpDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(28.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         title = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 ExpressiveIconButton(
                     onClick = { selectedYear = (selectedYear - 1).coerceAtLeast(1970) },
@@ -1326,7 +1392,7 @@ private fun YearMonthJumpDialog(
                                 shape = RoundedCornerShape(16.dp),
                                 color = when {
                                     isSelected -> MaterialTheme.colorScheme.primaryContainer
-                                    else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                                    else -> MaterialTheme.colorScheme.surfaceBright
                                 },
                                 contentColor = when {
                                     isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
@@ -1356,7 +1422,7 @@ private fun YearMonthJumpDialog(
             }
         },
         confirmButton = {
-            FilledTonalButton(
+            Button(
                 onClick = onJumpToday,
                 shapes = ButtonDefaults.shapes(),
             ) {
@@ -1364,7 +1430,7 @@ private fun YearMonthJumpDialog(
             }
         },
         dismissButton = {
-            TextButton(
+            OutlinedButton(
                 onClick = onDismiss,
                 shapes = ButtonDefaults.shapes(),
             ) {

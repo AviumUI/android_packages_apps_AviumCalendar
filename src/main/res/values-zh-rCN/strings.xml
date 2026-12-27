@@ -234,4 +234,8 @@
     <string name="avium_ptr_release">松开刷新</string>
     <string name="avium_ptr_refreshing">正在刷新…</string>
     <string name="avium_ptr_done">已更新</string>
+    <!-- Settings Category Headers -->
+    <string name="settings_section_display">显示</string>
+    <string name="settings_section_holidays">节假日</string>
+    <string name="settings_section_reminders">提醒</string>
 </resources>
