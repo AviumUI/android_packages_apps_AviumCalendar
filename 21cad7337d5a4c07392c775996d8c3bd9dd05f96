@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0f5ba597_211ec55f",
+        "filename": "src/main/AndroidManifest.xml",
+        "patchSetId": 10
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 1000000
+      },
+      "writtenOn": "2026-12-27T10:30:59Z",
+      "side": 1,
+      "message": "`EventReminderReceiver` 声明为 `android:exported\u003d\"true\"`，却同时承载了内部闹钟/通知动作（`ACTION_DISMISS_REMINDER`、`ACTION_SNOOZE_REMINDER`、`ACTION_LOCAL_REMINDER`、`ACTION_HORIZON_REFRESH`）。建议新增一个 `android:exported\u003d\"false\"` 的内部 Receiver 专门处理这些内部 `PendingIntent` 广播，仅让 `EventReminderReceiver` 处理系统/CalendarProvider 广播。",
+      "revId": "21cad7337d5a4c07392c775996d8c3bd9dd05f96",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "df6a57b1_5202713a",
+        "filename": "src/main/java/org/avium/calendar/data/CalendarRepository.kt",
+        "patchSetId": 10
+      },
+      "lineNbr": 850,
+      "author": {
+        "id": 1000000
+      },
+      "writtenOn": "2026-12-27T10:30:59Z",
+      "side": 1,
+      "message": "`earliestByEventId` 是无序 `HashMap` 且未做数量限制，直接对未来 366 天所有带提醒事件逐个调用 `ReminderScheduler.scheduleReminder`。当用户存在 \u003e\u003d 500 条年度提醒事件（如订阅/同步日历）时，会触发 `AlarmManager` 每 UID 500 并发闹钟上限并抛出 `IllegalStateException`，随机丢失近期提醒且跳过第 861 行 `scheduleHorizonRefresh`。应按 `triggerAtMillis` 升序排序并限制同时注册数量（或仅注册最近一批/下一个闹钟并在触发时链式续约）。",
+      "revId": "21cad7337d5a4c07392c775996d8c3bd9dd05f96",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e7ce3538_aee2c9ea",
+        "filename": "src/main/java/org/avium/calendar/receiver/EventReminderReceiver.kt",
+        "patchSetId": 10
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 1000000
+      },
+      "writtenOn": "2026-12-27T10:30:59Z",
+      "side": 1,
+      "message": "在 `exported\u003d\"true\"` 的 Receiver 中直接响应 `ACTION_DISMISS_REMINDER`、`ACTION_SNOOZE_REMINDER`、`ACTION_LOCAL_REMINDER`（含可绕过去重的 `EXTRA_IS_SNOOZE`）和 `ACTION_HORIZON_REFRESH`，允许任意无权限第三方应用显式发广播静默取消日程通知、强制弹出私密日程通知或借 `USE_EXACT_ALARM` 批量注册闹钟导致 DoS。同时 `ACTION_SNOOZE_REMINDER` 分支在主线程无 `try/catch` 直接调用 `scheduleSnoozeReminder`，命中 `AlarmManager` 500 闹钟上限会直接崩溃。请拆分至 `exported\u003d\"false\"` 的内部 Receiver。",
+      "revId": "21cad7337d5a4c07392c775996d8c3bd9dd05f96",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "36f61284_8dee38a4",
+        "filename": "src/main/java/org/avium/calendar/reminder/ReminderScheduler.kt",
+        "patchSetId": 10
+      },
+      "lineNbr": 115,
+      "author": {
+        "id": 1000000
+      },
+      "writtenOn": "2026-12-27T10:30:59Z",
+      "side": 1,
+      "message": "`scheduleExactOrFallback` 仅捕获了 `SecurityException`，未处理超过 Android 每 UID 500 并发闹钟限制时 `AlarmManager` 抛出的 `IllegalStateException`。在主线程路径（如 `scheduleSnoozeReminder`）触发时会导致进程直接崩溃；请一并捕获 `IllegalStateException`（或在 `scheduleReminder` 层兜底）并配合调用侧的闹钟数量上限控制。",
+      "revId": "21cad7337d5a4c07392c775996d8c3bd9dd05f96",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    }
+  ]
+}
